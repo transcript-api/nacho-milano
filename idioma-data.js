@@ -4,8 +4,7 @@
 'use strict';
 const rows = `
 Arrastrá para girar|Arraste para girar
-Girar a la izquierda|Girar para a esquerda
-Girar a la derecha|Girar para a direita
+Girar el maniquí|Girar o manequim
 Volver al frente|Voltar à frente
 Tres cuartos de frente|Três quartos de frente
 Tres cuartos de espalda|Três quartos de costas

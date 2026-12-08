@@ -10,17 +10,17 @@
   const canvas=mk('div','nmTurnInline__media'), hint=mk('div','nmTurnInline__hint');
   const line=mk('span','nmTurnInline__cue'), reset=mk('button','nmTurnInline__reset'), feedback=mk('span','nmTurnInline__feedback');
   const badge=mk('span','nmTurnInline__badge');badge.textContent='Giro ilustrativo';
-  const prev=mk('button','nmTurnInline__step'),next=mk('button','nmTurnInline__step');
-  prev.type=next.type=reset.type='button';
-  prev.textContent='‹';next.textContent='›';reset.textContent='Frente';
-  prev.setAttribute('aria-label','Girar a la izquierda');next.setAttribute('aria-label','Girar a la derecha');
+  reset.type='button';reset.textContent='Frente';
   reset.setAttribute('aria-label','Volver al frente');
   line.textContent='Arrastrá para girar';feedback.setAttribute('role','status');
-  canvas.setAttribute('aria-hidden','true');hint.append(badge,prev,line,next,reset,feedback);stage.append(canvas,hint);
+  canvas.setAttribute('aria-hidden','true');hint.append(badge,line,reset,feedback);stage.append(canvas,hint);
   canvas.hidden=hint.hidden=true;
   let current='', generation=0, state='idle', frames=[], degrees=0, rendered=0, gesture=null, raf=0, lastFrame=-1;
   const choose=()=>{const s=selection();return blocked()?'':packs.get((s.top?.key||'')+'|'+(s.bottom?.key||''))||'';};
-  const toggle=(yes)=>{canvas.hidden=hint.hidden=!yes;const changed=stage.hasAttribute('data-fit-turn')!==yes;stage.toggleAttribute('data-fit-turn',yes);if(changed)stage.dispatchEvent(new Event('nm:giro-directo'));};
+  const toggle=(yes)=>{canvas.hidden=hint.hidden=!yes;const changed=stage.hasAttribute('data-fit-turn')!==yes;stage.toggleAttribute('data-fit-turn',yes);stage.tabIndex=yes?0:-1;
+   if(yes){stage.setAttribute('aria-keyshortcuts','ArrowLeft ArrowRight Home');stage.setAttribute('aria-label','Girar el maniquí');}
+   else{stage.removeAttribute('aria-keyshortcuts');stage.removeAttribute('aria-label');}
+   if(changed)stage.dispatchEvent(new Event('nm:giro-directo'));};
   function resetView(){cancelAnimationFrame(raf);raf=0;gesture=null;degrees=rendered=0;lastFrame=-1;paint(0);stage.removeAttribute('data-fit-turning');feedback.textContent='';}
   function wash(){
    generation++;state='idle';resetView();frames=[];canvas.replaceChildren();toggle(false);
@@ -72,7 +72,11 @@
   const observer='IntersectionObserver' in window?new IntersectionObserver(([entry])=>{inView=entry.isIntersecting;if(inView)warm();},{rootMargin:'160px'}):null;
   const isReady=()=>state==='ready'&&current===choose();
   function moveStep(n){if(!isReady())return;settle((Math.round(degrees/step)+n)*step);}
-  prev.onclick=()=>moveStep(-1);next.onclick=()=>moveStep(1);reset.onclick=()=>{if(isReady())settle(Math.round(degrees/360)*360);};
+  reset.onclick=()=>{if(isReady())settle(Math.round(degrees/360)*360);};
+  stage.addEventListener('keydown',e=>{if(e.target!==stage||!isReady())return;
+   if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();moveStep(e.key==='ArrowLeft'?-1:1);}
+   if(e.key==='Home'){e.preventDefault();reset.click();}
+  });
   stage.addEventListener('pointerdown',e=>{
    if(!isReady()||!e.isPrimary||e.button!==0||e.target.closest('button, a')||stage.hasAttribute('data-fit-dragging'))return;
    cancelAnimationFrame(raf);raf=0;degrees=rendered;
