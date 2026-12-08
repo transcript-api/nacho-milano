@@ -3,6 +3,11 @@
 (() => {
 'use strict';
 const rows = `
+Medios de pago|Formas de pagamento
+Referencia de Mercado Pago. Pagos online todavía no habilitados.|Referência do Mercado Pago. Pagamentos online ainda não disponíveis.
+Simular cuotas (estimado)|Simular parcelas (estimativa)
+Cantidad de cuotas|Número de parcelas
+Ejemplo sobre el precio de muestra, sin sumar intereses. Las cuotas disponibles y el importe final dependen de la tarjeta y de Mercado Pago.|Simulação com o preço de exemplo, sem adicionar juros. As parcelas disponíveis e o valor final dependem do cartão e do Mercado Pago.
 Ir al contenido|Pular para o conteúdo
 Nacho Milano, inicio|Nacho Milano, início
 Ropa|Roupas

@@ -18,6 +18,33 @@ const quiet=matchMedia('(prefers-reduced-motion: reduce)'), touch=matchMedia('(m
 const money=new Intl.NumberFormat('es-UY',{style:'currency',currency:'UYU',minimumFractionDigits:0,maximumFractionDigits:0});
 // Storefront-only samples: never populate p.price, totals, order or checkout.
 const demoDigits=new Intl.NumberFormat('es-UY',{maximumFractionDigits:0});
+// Illustrative only: no payment provider is connected to this storefront.
+function installmentPreview(unitPrice){
+ const form=el('details',undefined,'nmInstallments');
+ const summary=el('summary'), figure=el('strong'), label=el('span','Simular cuotas (estimado)');
+ const options=el('div',undefined,'nmInstallments__options'), field=el('label'), count=el('select');
+ const explanation=el('p','Ejemplo sobre el precio de muestra, sin sumar intereses. Las cuotas disponibles y el importe final dependen de la tarjeta y de Mercado Pago.');
+ const amount=el('output');amount.setAttribute('aria-live','polite');
+ field.append(el('span','Cantidad de cuotas'),count);
+ for(const n of [3,6,9,12]){
+  const option=el('option',String(n));option.value=String(n);count.append(option);
+ }
+ count.value='12';
+ let quantity=1;
+ const digits=new Intl.NumberFormat('es-UY',{minimumFractionDigits:2,maximumFractionDigits:2});
+ const fmt=(n,parts)=>digits.format(Math.round(n*100/parts)/100);
+ const paint=()=>{
+  const total=unitPrice*quantity, parts=Number(count.value);
+  const headline='12 × $ '+fmt(total,12)+' UYU';
+  const result=parts+' × $ '+fmt(total,parts)+' UYU';
+  if(figure.textContent!==headline)figure.textContent=headline;
+  if(amount.textContent!==result)amount.textContent=result;
+ };
+ count.addEventListener('change',paint);
+ summary.append(label,figure);options.append(field,amount,explanation);form.append(summary,options);
+ paint();
+ return {form,setQuantity(next){quantity=next;paint()}};
+}
 function demoPrice(p){
  const demo=p?.demoPricing;
  if(!p?.draft||demo?.currency!=='UYU'||!Number.isSafeInteger(demo.amount)||demo.amount<=0)return null;
@@ -453,6 +480,7 @@ function startCover(){
 function startHeroSwipe(){
  const hero=$('.hero'),track=hero.querySelector('.heroSlides'),cover=$('#cover');
  const slides=[...(track?.children||[])],slideCount=slides.length;if(slideCount<2)return;
+ const HERO_INTERVAL_MS=3000;
  let index=0,timer=0,wrapTimer=0,wrap=false,visible=false,hold=null,paused=false;
  const clone=slides[0].cloneNode(true), cloneImg=clone.querySelector('img');
  clone.dataset.heroClone='';cloneImg?.setAttribute('fetchpriority','low');cloneImg?.setAttribute('loading','lazy');
@@ -460,12 +488,12 @@ function startHeroSwipe(){
  const paint=(d=0,slot=index)=>{hero.style.setProperty('--hero-offset',(-slot*100)+'%');hero.style.setProperty('--hero-dx',d.toFixed(1)+'px');hero.dataset.slide=String(index)};
  const preload=i=>{const image=slides[i]?.querySelector('img');if(image)image.loading='eager'};
  const stop=()=>{clearTimeout(timer);timer=0};
- const focused=()=>hero.contains(document.activeElement)&&document.activeElement!==document.body;
+ const focused=()=>hero.contains(document.activeElement)&&document.activeElement?.matches(':focus-visible');
  const canMove=()=>visible&&!document.hidden&&!quiet.matches&&!paused&&hold===null&&!focused()&&!drawer?.open&&!zoom?.open&&(!cover||cover.hidden);
  function schedule(){
   stop();if(!canMove())return;
   preload((index+1)%slideCount);
-  timer=setTimeout(()=>{if(canMove())advance();else schedule()},3000);
+  timer=setTimeout(()=>{if(canMove())advance();else schedule()},HERO_INTERVAL_MS);
  }
  function finishWrap(){
   if(!wrap)return;
@@ -753,18 +781,21 @@ function startDraftProduct(p){
   colors.update();draftSizeUI(p,state,sizes,syncAddress);paint();syncAddress();
  });
  let quantity=1;
+ const price=demoPrice(p), installments=price?installmentPreview(p.demoPricing.amount):null;
  const stepper=el('div',undefined,'productQuantity'), value=el('output','1','productQuantity__value');
  stepper.setAttribute('role','group');stepper.setAttribute('aria-label','Cantidad');
  value.setAttribute('aria-label','Cantidad elegida');value.setAttribute('aria-live','polite');
- const adjust=d=>{quantity=clamp(quantity+d,1,9);value.textContent=String(quantity);less.disabled=quantity===1;more.disabled=quantity===9;status.textContent=''};
+ const adjust=d=>{quantity=clamp(quantity+d,1,9);value.textContent=String(quantity);less.disabled=quantity===1;more.disabled=quantity===9;installments?.setQuantity(quantity);status.textContent=''};
  const less=btn('−',()=>adjust(-1),'productQuantity__step'),more=btn('+',()=>adjust(1),'productQuantity__step');
  less.setAttribute('aria-label','Reducir cantidad');more.setAttribute('aria-label','Aumentar cantidad');less.disabled=true;
  stepper.append(less,value,more);
  const add=btn('Agregar al carrito',()=>draftBuy(p,state,status,quantity),'buy');
  const row=el('div',undefined,'purchaseRow');row.dataset.quantity='';row.append(stepper,add,save);
- const price=demoPrice(p);if(price){row.dataset.pricePreview='';row.prepend(price)}
+ if(price){row.dataset.pricePreview='';row.prepend(price)}
  if(colorsHost)colorsHost.append(colors.field);else wrap.append(colors.field);
- draftSizeUI(p,state,sizes,syncAddress);wrap.append(sizes,row,status);
+ draftSizeUI(p,state,sizes,syncAddress);wrap.append(sizes,row);
+ if(installments)wrap.append(installments.form);
+ wrap.append(status);
  choice.append(wrap);showProductLooks(p);refreshSaved();
  // Read-only context for a future site-wide assistant. No widget, transmission or API.
  window.NM_PRODUCT_CONTEXT=Object.freeze({current:()=>Object.freeze({

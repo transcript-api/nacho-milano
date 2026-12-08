@@ -1,0 +1,18 @@
+/* Payment information is deliberately separate from the store's checkout state. */
+.foot.nmServiceFoot .nmPaymentFoot{display:flex;justify-content:space-between;align-items:center;gap:12px 20px;flex-wrap:wrap;max-width:1440px;margin:20px auto 0;padding:14px 0 0;border-top:1px solid #ffffff31;text-align:left}
+.foot.nmServiceFoot .nmPaymentFoot__copy h2{margin:0 0 4px;font:600 .76rem/1.2 NachoShop,Arial,sans-serif;text-transform:none;letter-spacing:.035em}
+.foot.nmServiceFoot .nmPaymentFoot__copy p{color:#d6d3cc;margin:0;font:400 .73rem/1.4 NachoShop,Arial,sans-serif}
+.nmPaymentFoot__marks{display:flex;flex-wrap:wrap;align-items:center;gap:5px;list-style:none;margin:0;padding:0}
+.nmPaymentFoot__marks li{flex:none;list-style:none;margin:0;padding:0}
+.foot .nmPaymentFoot__marks img{display:block;width:43px;height:28px;object-fit:contain;border-radius:4px;background:#fff;filter:none;mix-blend-mode:normal}
+.nmInstallments{border:1px solid #d8d0c4;border-radius:5px;background:#f8f6f1;color:#26241f;font:400 .78rem/1.4 NachoShop,Arial,sans-serif}
+.manlyProduct .productInfo .nmInstallments summary{display:flex;align-items:center;gap:4px 12px;flex-wrap:wrap;min-height:44px;padding:8px 12px;cursor:pointer;list-style:none}
+.nmInstallments summary::-webkit-details-marker{display:none}
+.nmInstallments summary::after{content:"+";margin-inline-start:auto;font-size:1rem;line-height:1}
+.nmInstallments[open] summary::after{content:"−"}
+.nmInstallments strong,.nmInstallments output{font-weight:650;font-variant-numeric:tabular-nums}
+.nmInstallments__options{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 16px;padding:0 12px 10px}
+.nmInstallments__options label{display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px}
+.nmInstallments__options select{font:inherit;min-height:40px;padding:0 8px;color:inherit;border:1px solid #a89d8e;border-radius:4px;background:#fff}
+.nmInstallments__options p{grid-column:1/-1;color:#514b43;margin:0;font-size:.72rem}
+@media(max-width:370px){.nmInstallments__options{grid-template-columns:1fr}}
