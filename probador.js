@@ -64,13 +64,16 @@
   const pairButton=make('button','buy nmFitting__pair','Agregar las dos prendas');
   pairButton.type='button';pairButton.setAttribute('aria-haspopup','dialog');pairButton.hidden=true;
   center.append(stage,pairButton);
-  const syncTurn=window.NM_WARDROBE_TURN?.mount(center,()=>selection,()=>pending.top||pending.bottom);
+  const inlineTurn=window.NM_INLINE_WARDROBE_TURN?.mount(stage,photo,()=>selection,()=>pending.top||pending.bottom);
+  const syncTurn=window.NM_WARDROBE_TURN?.mount(center,()=>selection,()=>pending.top||pending.bottom,()=>stage.hasAttribute('data-fit-turn'));
+  stage.addEventListener('nm:giro-directo',()=>syncTurn?.());
   const pairLook=()=>({name:'Tu look',label:'NACHO MILANO',items:parts.map(p=>({id:selection[p].id,color:selection[p].color}))});
   function paintPair(){
     const api=window.NM_LOOK_CART;
     pairButton.hidden=Boolean(seed)||typeof api?.open!=='function'||!api.can?.(pairLook());
     pairButton.disabled=pending.top||pending.bottom;
     syncTurn?.();
+    inlineTurn?.sync();
   }
   const guide=make('p','nmFitting__guide'); guide.setAttribute('aria-hidden','true');
   const visual=make('div','nmFitting__render');visual.setAttribute('role','img');

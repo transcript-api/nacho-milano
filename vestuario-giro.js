@@ -15,7 +15,7 @@
  const button=(css,text,label)=>{
   const node=span('button',css,text);node.type='button';if(label)node.setAttribute('aria-label',label);return node;
  };
- function mount(center,selection,pending){
+ function mount(center,selection,pending,direct=()=>false){
   if(typeof window.HTMLDialogElement?.prototype.showModal!=='function')return ()=>{};
   const entries=new Map();
   for(const look of window.NM_BUILD?.looks||[]){
@@ -94,7 +94,7 @@
   function sync(){
    const ready=current();
    trigger.hidden=!ready;
-   availability.hidden=Boolean(ready)||pending();
+   availability.hidden=Boolean(ready)||pending()||direct();
    availability.textContent='Este conjunto solo tiene vista de frente.';
   }
   trigger.onclick=()=>{

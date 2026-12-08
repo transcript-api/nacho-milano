@@ -3,6 +3,13 @@
 (() => {
 'use strict';
 const rows = `
+Arrastrá para girar|Arraste para girar
+Girar a la izquierda|Girar para a esquerda
+Girar a la derecha|Girar para a direita
+Volver al frente|Voltar à frente
+Tres cuartos de frente|Três quartos de frente
+Tres cuartos de espalda|Três quartos de costas
+Giro ilustrativo|Giro ilustrativo
 Ver el look en 360°|Ver o look em 360°
 Este conjunto solo tiene vista de frente.|Este conjunto só tem vista de frente.
 El look puesto|O look no corpo
