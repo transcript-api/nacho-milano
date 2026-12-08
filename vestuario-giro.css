@@ -1,0 +1,25 @@
+.nmTurnEntry{min-width:0;text-align:center}
+.nmTurnEntry [hidden]{display:none!important}
+.nmTurnButton{display:block;width:100%;min-height:44px;border:1px solid #b6ad9e;background:#f5f1e9;color:#242320;padding:7px;font:600 .78rem/1.25 NachoShop,Arial,sans-serif;cursor:pointer}
+.nmTurnEntry__note{font:400 .72rem/1.35 NachoShop,Arial,sans-serif;color:#655d50;margin:0}
+.nmTurnDialog{color:#292521;background:#f9f7f0;border:1px solid #b4a998;margin:auto;padding:0;width:min(560px,calc(100vw - 24px));max-width:none;max-height:calc(100dvh - 24px);overflow:auto;overscroll-behavior:contain}
+.nmTurnDialog::backdrop{background:#211e1ac9}
+.nmTurnDialog__head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;padding:14px 11px 9px 16px}
+.nmTurnDialog__title{font:400 clamp(22px,4.8vw,34px)/1.05 var(--serif,Georgia,serif);margin:0}
+.nmTurnDialog__look{font:400 .78rem/1.3 NachoShop,Arial,sans-serif;color:#595448;margin:4px 0 0}
+.nmTurnDialog__editorial{font:400 .69rem/1.3 NachoShop,Arial,sans-serif;color:#675e51;margin:4px 0 0}
+.nmTurnDialog__close,.nmTurnDialog__angle,.nmTurnDialog__step{cursor:pointer;color:inherit;background:transparent;border:1px solid #b6ac9c;padding:0;min-height:44px}
+.nmTurnDialog__close,.nmTurnDialog__step{min-width:44px;font:400 1.23rem/1 Arial,sans-serif}
+.nmTurnDialog__stage{position:relative;display:grid;place-items:center;height:clamp(228px,calc(100dvh - 242px),535px);min-width:0;background:radial-gradient(ellipse at 50% 35%,#fbf9f4,#eee8dc 88%);cursor:grab;touch-action:pan-y;user-select:none}
+.nmTurnDialog__stage:active{cursor:grabbing}
+.nmTurnDialog__stage:focus-visible{outline-offset:-3px}
+.nmTurnDialog__frame{display:block;width:100%;height:100%;min-height:0;object-fit:contain;pointer-events:none;grid-area:1/1}
+.nmTurnDialog__status{position:absolute;bottom:6px;left:8px;margin:0;padding:3px 6px;background:#fbf9f3;color:#483f32;font:400 .69rem/1.3 NachoShop,Arial,sans-serif}
+.nmTurnDialog__status[data-ready=false]{position:static;background:transparent}
+.nmTurnDialog__foot{padding:10px 11px}
+.nmTurnDialog__controls{display:grid;grid-template-columns:44px repeat(4,minmax(35px,1fr)) 44px;gap:3px}
+.nmTurnDialog__angle{font:600 .74rem/1 NachoShop,Arial,sans-serif;font-variant-numeric:tabular-nums}
+.nmTurnDialog__angle[aria-pressed=true]{background:#292521;color:#faf7ef;border-color:#292521}
+.nmTurnDialog__cue{font:400 .71rem/1.35 NachoShop,Arial,sans-serif;margin:7px 0 0;color:#595448;text-align:center}
+.nmTurnButton:focus-visible,.nmTurnDialog button:focus-visible{outline:2px solid #4a3521;outline-offset:2px}
+@media (max-width:360px){.nmTurnButton{font-size:.73rem}.nmTurnDialog__foot{padding-inline:6px}}

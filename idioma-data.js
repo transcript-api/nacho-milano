@@ -3,6 +3,19 @@
 (() => {
 'use strict';
 const rows = `
+Ver el look en 360°|Ver o look em 360°
+Este conjunto solo tiene vista de frente.|Este conjunto só tem vista de frente.
+El look puesto|O look no corpo
+Vista editorial del conjunto|Vista editorial do conjunto
+Cerrar giro del look|Fechar giro do look
+Vistas del look|Vistas do look
+Arrastrá para girar o elegí un ángulo.|Arraste para girar ou escolha um ângulo.
+Ángulo siguiente|Próximo ângulo
+Ángulo anterior|Ângulo anterior
+Perfil derecho|Perfil direito
+Perfil izquierdo|Perfil esquerdo
+Esta vista no se pudo cargar.|Não foi possível carregar esta vista.
+Cargando vista…|Carregando vista…
 Medios de pago|Formas de pagamento
 Referencia de Mercado Pago. Pagos online todavía no habilitados.|Referência do Mercado Pago. Pagamentos online ainda não disponíveis.
 Simular cuotas (estimado)|Simular parcelas (estimativa)
