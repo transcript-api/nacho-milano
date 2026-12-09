@@ -18,40 +18,26 @@ const quiet=matchMedia('(prefers-reduced-motion: reduce)'), touch=matchMedia('(m
 const money=new Intl.NumberFormat('es-UY',{style:'currency',currency:'UYU',minimumFractionDigits:0,maximumFractionDigits:0});
 // Storefront-only samples: never populate p.price, totals, order or checkout.
 const demoDigits=new Intl.NumberFormat('es-UY',{maximumFractionDigits:0});
-// Illustrative only: no payment provider is connected to this storefront.
-function installmentPreview(unitPrice){
- const form=el('details',undefined,'nmInstallments');
- const summary=el('summary'), figure=el('strong'), label=el('span','Simular cuotas (estimado)');
- const options=el('div',undefined,'nmInstallments__options'), field=el('label'), count=el('select');
- const explanation=el('p','Ejemplo sobre el precio de muestra, sin sumar intereses. Las cuotas disponibles y el importe final dependen de la tarjeta y de Mercado Pago.');
- const amount=el('output');amount.setAttribute('aria-live','polite');
- field.append(el('span','Cantidad de cuotas'),count);
- for(const n of [3,6,9,12]){
-  const option=el('option',String(n));option.value=String(n);count.append(option);
- }
- count.value='12';
- let quantity=1;
- const digits=new Intl.NumberFormat('es-UY',{minimumFractionDigits:2,maximumFractionDigits:2});
- const fmt=(n,parts)=>digits.format(Math.round(n*100/parts)/100);
- const paint=()=>{
-  const total=unitPrice*quantity, parts=Number(count.value);
-  const headline='12 × $ '+fmt(total,12)+' UYU';
-  const result=parts+' × $ '+fmt(total,parts)+' UYU';
-  if(figure.textContent!==headline)figure.textContent=headline;
-  if(amount.textContent!==result)amount.textContent=result;
- };
- count.addEventListener('change',paint);
- summary.append(label,figure);options.append(field,amount,explanation);form.append(summary,options);
- paint();
- return {form,setQuantity(next){quantity=next;paint()}};
+// Display estimate only; no quote or financing offer from a payment provider.
+const installmentDigits=new Intl.NumberFormat('es-UY',{minimumFractionDigits:2,maximumFractionDigits:2});
+function updateProductPrice(block,demo,quantity){
+ const total=demo.amount*quantity;
+ block.querySelector('.demoPrice__current strong').textContent='$ '+demoDigits.format(total);
+ block.querySelector('.demoPrice__installment strong').textContent='12 × $ '+installmentDigits.format(total/12);
+ if(!block.querySelector('.demoPrice__offers').hidden)
+  block.querySelector('.demoPrice__previous').textContent='$ '+demoDigits.format(demo.promo.compareAt*quantity)+' UYU';
 }
-function demoPrice(p){
+function demoPrice(p,{showInstallments=false}={}){
  const demo=p?.demoPricing;
  if(!p?.draft||demo?.currency!=='UYU'||!Number.isSafeInteger(demo.amount)||demo.amount<=0)return null;
  const out=el('div',undefined,'demoPrice');out.dataset.priceMode='demo';
  const current=el('p',undefined,'demoPrice__current');
  current.append(el('strong','$ '+demoDigits.format(demo.amount)),el('span','UYU','demoPrice__currency'));
- const note=el('p','Precio de muestra','demoPrice__note');
+ const note=showInstallments?el('p',undefined,'demoPrice__installment'):el('p','Precio de muestra','demoPrice__note');
+ if(showInstallments){
+  note.append(el('strong'),el('span',' aprox.','demoPrice__installmentNote'));
+  note.setAttribute('aria-live','polite');
+ }
  const offers=el('div',undefined,'demoPrice__offers');
  const previous=el('del',undefined,'demoPrice__previous'),badge=el('span',undefined,'demoPrice__discount');
  const prior=demo.promo?.compareAt;
@@ -63,6 +49,7 @@ function demoPrice(p){
   badge.textContent=percent>0?'−'+percent+'%':'Promo de muestra';
  }
  offers.append(previous,badge);out.append(current,note,offers);
+ if(showInstallments)updateProductPrice(out,demo,1);
  return out;
 }
 const variantKey=(p,c,s)=>JSON.stringify([p.id,p.colors[c][1],s]);
@@ -781,11 +768,11 @@ function startDraftProduct(p){
   colors.update();draftSizeUI(p,state,sizes,syncAddress);paint();syncAddress();
  });
  let quantity=1;
- const price=demoPrice(p), installments=price?installmentPreview(p.demoPricing.amount):null;
+ const price=demoPrice(p,{showInstallments:true});
  const stepper=el('div',undefined,'productQuantity'), value=el('output','1','productQuantity__value');
  stepper.setAttribute('role','group');stepper.setAttribute('aria-label','Cantidad');
  value.setAttribute('aria-label','Cantidad elegida');value.setAttribute('aria-live','polite');
- const adjust=d=>{quantity=clamp(quantity+d,1,9);value.textContent=String(quantity);less.disabled=quantity===1;more.disabled=quantity===9;installments?.setQuantity(quantity);status.textContent=''};
+ const adjust=d=>{quantity=clamp(quantity+d,1,9);value.textContent=String(quantity);less.disabled=quantity===1;more.disabled=quantity===9;if(price)updateProductPrice(price,p.demoPricing,quantity);status.textContent=''};
  const less=btn('−',()=>adjust(-1),'productQuantity__step'),more=btn('+',()=>adjust(1),'productQuantity__step');
  less.setAttribute('aria-label','Reducir cantidad');more.setAttribute('aria-label','Aumentar cantidad');less.disabled=true;
  stepper.append(less,value,more);
@@ -794,7 +781,6 @@ function startDraftProduct(p){
  if(price){row.dataset.pricePreview='';row.prepend(price)}
  if(colorsHost)colorsHost.append(colors.field);else wrap.append(colors.field);
  draftSizeUI(p,state,sizes,syncAddress);wrap.append(sizes,row);
- if(installments)wrap.append(installments.form);
  wrap.append(status);
  choice.append(wrap);showProductLooks(p);refreshSaved();
  // Read-only context for a future site-wide assistant. No widget, transmission or API.

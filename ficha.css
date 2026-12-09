@@ -151,7 +151,10 @@
  gap:clamp(6px,1.8vw,12px);
  align-items:stretch;
 }
-.manlyProduct .purchaseRow[data-price-preview] .demoPrice{align-self:center;max-width:104px}
+.manlyProduct .purchaseRow[data-price-preview] .demoPrice{align-self:center;min-width:0}
+.demoPrice__installment{margin:4px 0 0;color:#59544d;line-height:1.2;font-size:.74rem;white-space:nowrap;font-variant-numeric:tabular-nums}
+.demoPrice__installment strong{font-weight:620}
+.demoPrice__installmentNote{font-size:.67rem;margin-inline-start:3px}
 .manlyProduct .purchaseRow[data-price-preview] .demoPrice__current strong{font-size:clamp(1rem,3.7vw,1.28rem)}
 .manlyProduct .purchaseRow[data-price-preview] .buy{min-width:0;text-align:center;padding-inline:clamp(4px,1.5vw,10px)}
 .manlyProduct .purchaseRow[data-price-preview] .buy::before{flex:none}
@@ -185,15 +188,9 @@
  .manlyProduct .purchaseRow[data-quantity] .buy::before{display:none}
  .productQuantity{grid-template-columns:30px 20px 30px}
 }
-@media(max-width:370px){
- .manlyProduct .purchaseRow[data-price-preview][data-quantity]{gap:4px}
- .manlyProduct .purchaseRow[data-quantity] .demoPrice__current{flex-wrap:wrap;max-width:72px}
+@media(max-width:460px){
+ .manlyProduct .purchaseRow[data-price-preview][data-quantity]{grid-template-columns:max-content minmax(0,1fr) 44px;row-gap:9px}
+ .manlyProduct .purchaseRow[data-quantity] .demoPrice{grid-column:1/-1;width:auto;max-width:none}
+ .manlyProduct .purchaseRow[data-quantity] .demoPrice__current{max-width:none}
  .manlyProduct .purchaseRow[data-quantity] .buy{min-height:48px}
-}
-@media(max-width:370px){
- .manlyProduct .purchaseRow[data-price-preview][data-quantity]{grid-template-columns:62px max-content minmax(64px,1fr) 44px}
- .manlyProduct .purchaseRow[data-quantity] .demoPrice{min-width:0;width:62px}
- .manlyProduct .purchaseRow[data-quantity] .demoPrice__current strong{font-size:.98rem}
- .manlyProduct .purchaseRow[data-quantity] .demoPrice__currency{display:block;font-size:.54rem}
- .manlyProduct .purchaseRow[data-quantity] .demoPrice__note{font-size:.58rem}
 }
