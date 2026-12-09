@@ -41,7 +41,7 @@
   const title=mk('h2',null,w.launch);title.id='nmTryTitle';labels.append(title);
   head.append(labels,button('nmTryClose','×',()=>dialog.close()));head.lastChild.setAttribute('aria-label',w.close);
   head.lastChild.autofocus=true;
-  const wrap=mk('div','nmTryBody'),v=mk('p','nmTryVariant',document.querySelector('h1')?.textContent?.trim()+' · '+c.color);
+  const wrap=mk('div','nmTryBody');
   const desc=mk('p','nmTryDesc',w.pick);desc.id='nmTryPhotoHint';
   const design=mk('div','nmTryDesign');
   const scene=mk('fieldset','nmTryScene');scene.append(mk('legend',null,labelsText.scene));
@@ -54,11 +54,87 @@
    group.append(input,dot,mk('span',null,labelsText.scenes[i]));radios.append(group);
   });
   scene.append(radios);
-  const pair=mk('label','nmTryPair',c.productId.includes('calca')?labelsText.withTop:labelsText.withBottom);pair.hidden=true;
-  const outfit=mk('select');outfit.setAttribute('aria-describedby','nmTryPhotoHint');
-  const solo=mk('option',null,labelsText.solo);solo.value='';outfit.append(solo);pair.append(outfit);
-  outfit.onchange=()=>{if(!state||state.busy)return;state.extra=outfit.selectedOptions[0]?.choice??null;desc.textContent=state.extra?labelsText.whole:w.pick;resetResult()};
-  design.append(scene,pair);
+  const garmentBox=mk('section','nmFitGarments');
+  const primary=mk('div','nmFitSlot'),companion=mk('div','nmFitSlot');
+  const rail=mk('div','nmFitRail');rail.id='nmFitChoices';rail.hidden=true;
+  const railTitle=mk('p','nmFitRailTitle'), cards=mk('div','nmFitCards');
+  rail.append(railTitle,cards);garmentBox.append(primary,companion,rail);
+  const pickerText=locale()==='pt'?
+   {label:'Peças da prova',edit:'Trocar cor',swap:'Trocar peça',remove:'Remover',addTop:'Escolher uma camisa',addBottom:'Escolher uma calça',close:'Fechar seleção',missing:'Escolha pelas fotos',color:{OFF:'Off-white'}}:
+   {label:'Prendas de la prueba',edit:'Cambiar color',swap:'Cambiar prenda',remove:'Quitar',addTop:'Elegir una camisa',addBottom:'Elegir un pantalón',close:'Cerrar selección',missing:'Elegí por foto',color:{OFF:'Crudo',AzulClaro:'Azul claro'}};
+  garmentBox.setAttribute('aria-label',pickerText.label);
+  let options=[], active='', opener=null;
+  const isBottom=c.productId.includes('calca');
+  const opposite=isBottom?'top':'bottom';
+  const label=(value)=>{
+   const product=window.NM_DRAFT?.find(x=>x.id===value.productId);
+   const name=labelsText.names[value.productId]??product?.name??'';
+   const color=pickerText.color[value.color]??labelsText.colors[value.color]??value.color;
+   return {name,color,photo:product?.colors.find(v=>v.name===value.color)?.photos?.front};
+  };
+  const preview=(value)=>{
+   const info=label(value);const frame=mk('span','nmFitImage');
+   if(info.photo){const img=mk('img');img.alt='';img.src=info.photo;img.decoding='sync';frame.append(img);}
+   return frame;
+  };
+  const makeSlot=(host,value,mode,title)=>{
+   const action=button('nmFitSlotAction','',()=>toggle(mode));
+   action.dataset.mode=mode; action.setAttribute('aria-controls',rail.id);action.setAttribute('aria-expanded',String(active===mode));
+   action.disabled=state.busy||!options.some(v=>mode==='primary'?v.productId===c.productId&&v.colors.length>1:v.slot===opposite);
+   const stack=mk('span','nmFitSlotText');
+   if(value){
+    const data=label(value), edit=mode==='primary'?pickerText.edit:pickerText.swap;
+    action.append(preview(value));stack.append(mk('strong',null,data.name),mk('span',null,data.color));
+    action.append(stack,mk('span','nmFitEdit',edit));
+    action.setAttribute('aria-label',edit+' · '+data.name+' · '+data.color);
+   }else{
+    const plus=mk('span','nmFitAdd','＋');plus.setAttribute('aria-hidden','true');
+    action.append(plus,stack);stack.append(mk('strong',null,title),mk('span',null,pickerText.missing));
+   }
+   host.replaceChildren(action);
+   if(mode==='extra'&&value){
+    const remove=button('nmFitRemove',pickerText.remove,()=>change(null,'extra'));
+    remove.disabled=state.busy;host.append(remove);
+   }
+  };
+  const refreshSlots=()=>{
+   makeSlot(primary,state.c,'primary');
+   makeSlot(companion,state.extra,'extra',isBottom?pickerText.addTop:pickerText.addBottom);
+  };
+  function toggle(mode,focus=true){
+   if(state.busy)return;
+   active=active===mode?'':mode;rail.hidden=!active;
+   refreshSlots();
+   opener=garmentBox.querySelector('[data-mode="'+mode+'"]');
+   cards.replaceChildren();
+   if(!active){if(focus)opener?.focus();return;}
+   railTitle.textContent=active==='primary'?pickerText.edit:(isBottom?pickerText.addTop:pickerText.addBottom);
+   const groups=options.filter(v=>active==='primary'?v.productId===c.productId:v.slot===opposite);
+   for(const item of groups)for(const color of item.colors){
+    const value={productId:item.productId,color},data=label(value);
+    if(!data.photo)continue;
+    value.label=data.name+' · '+data.color;
+    const mode=active,selected=mode==='primary'?state.c:state.extra;
+    const card=button('nmFitCard','',()=>change(value,mode));
+    card.dataset.variant=value.productId+'|'+color;
+    card.setAttribute('aria-pressed', String(selected?.productId===value.productId&&selected?.color===color));
+    card.append(preview(value),mk('strong',null,data.name),mk('span','nmFitColor',data.color));cards.append(card);
+   }
+   if(focus)(cards.querySelector('[aria-pressed="true"]')??cards.firstElementChild)?.focus({preventScroll:true});
+  }
+  function change(value,mode){
+   if(!state||state.busy)return;
+   if(mode==='primary'&&value)state.c={...state.c,color:value.color};
+   if(mode==='extra')state.extra=value;
+   active='';rail.hidden=true;cards.replaceChildren();refreshSlots();
+   desc.textContent=state.extra?labelsText.whole:w.pick;resetResult();
+   garmentBox.querySelector('[data-mode="'+mode+'"]')?.focus({preventScroll:true});
+  }
+  rail.addEventListener('keydown',e=>{if(e.key==='Escape'&&active){e.preventDefault();e.stopPropagation();toggle(active)}});
+  const sceneFold=mk('details','nmFitBackdrop'), sceneTitle=mk('summary');
+  const updateScene=()=>sceneTitle.textContent=labelsText.scene+' · '+labelsText.scenes[['white','warm','original'].indexOf(state.background)];
+  scene.addEventListener('change',updateScene);updateScene();sceneFold.append(sceneTitle,scene);
+  design.append(garmentBox,sceneFold);
   const choices=mk('div','nmTryChoices');
   const field=mode=>{const i=mk('input');i.type='file';i.accept='image/*';i.hidden=true;i.setAttribute('aria-describedby','nmTryPhotoHint');if(mode==='camera')i.setAttribute('capture','user');i.onchange=()=>{const f=i.files?.[0];i.value='';if(f)read(f)};return i};
   input=field('gallery');camera=field('camera');
@@ -78,26 +154,18 @@
   const note=mk('p','nmTryNote',w.note);
   const privacy=mk('details','nmTryPrivacy'),summary=mk('summary',null,labelsText.policy),contact=mk('a',null,labelsText.contact);
   contact.href='/politicas.html#privacidad';privacy.append(summary,mk('p',null,labelsText.privateCopy),contact);
-  wrap.append(v,design,desc,choices,input,camera,stage,tog,privacy,correction,check,submit,progress,status,note,mk('p','nmTryNote',w.reference));
+  wrap.append(design,desc,choices,input,camera,stage,tog,privacy,correction,check,submit,progress,status,note,mk('p','nmTryNote',w.reference));
   region.append(head,wrap);dialog.append(region);dialog.showModal();
-  render=(showResult=false)=>{if(!state)return;stage.hidden=!state.url;tog.hidden=!state.result;correction.hidden=!state.count;scene.disabled=state.busy;outfit.disabled=state.busy;choices.querySelectorAll('button').forEach(b=>b.disabled=state.busy||!state.ready);fixes.disabled=state.busy;result.textContent=state.extra?labelsText.lookResult:w.result;original.setAttribute('aria-pressed',String(!showResult));result.setAttribute('aria-pressed',String(showResult));if(state.url){pic.src=showResult&&state.result?state.result:state.url;pic.alt=showResult?result.textContent:w.original}submit.textContent=state.count?w.retry:w.send;sync()};
+  render=(showResult=false)=>{if(!state)return;stage.hidden=!state.url;tog.hidden=!state.result;correction.hidden=!state.count;scene.disabled=state.busy;garmentBox.querySelectorAll('button').forEach(b=>b.toggleAttribute('inert',state.busy));choices.querySelectorAll('button').forEach(b=>b.disabled=state.busy||!state.ready);fixes.disabled=state.busy;result.textContent=state.extra?labelsText.lookResult:w.result;original.setAttribute('aria-pressed',String(!showResult));result.setAttribute('aria-pressed',String(showResult));if(state.url){pic.src=showResult&&state.result?state.result:state.url;pic.alt=showResult?result.textContent:w.original}submit.textContent=state.count?w.retry:w.send;sync()};
   function resetResult(){
    if(state.result)URL.revokeObjectURL(state.result);state.result=null;state.count=0;fixes.value='first';
    status.textContent=state.ready?'':w.notReady;render();
   }
-  state.ready=false;choices.querySelectorAll('button').forEach(b=>b.disabled=true);const selected=state;
+  state.ready=false;refreshSlots();choices.querySelectorAll('button').forEach(b=>b.disabled=true);const selected=state;
   fetch('/api/try-on',{cache:'no-store'}).then(x=>x.ok?x.json():null).then(x=>{if(state!==selected)return;state.ready=x?.configured===true;
    if(!state.ready)status.textContent=w.notReady;
-   const opposite=c.productId.includes('calca')?'top':'bottom';
-   if(Array.isArray(x?.looks)) for(const item of x.looks.filter(i=>i.slot===opposite && Array.isArray(i.colors))){
-    const name=labelsText.names[item.productId]??item.name;
-    for(const color of item.colors){
-     const label=name+' · '+(labelsText.colors[color]??color);
-     const option=mk('option',null,label);option.value=item.productId+'|'+color;
-     option.choice={productId:item.productId,color,label};outfit.append(option);
-    }
-   }
-   pair.hidden=outfit.options.length===1;render()}).catch(()=>{if(state===selected)status.textContent=w.notReady});
+   options=Array.isArray(x?.looks)?x.looks.filter(i=>i&&Array.isArray(i.colors)):[];
+   refreshSlots();render()}).catch(()=>{if(state===selected)status.textContent=w.notReady});
  }
  function show(done){render(done)}
  function sync(){if(!state)return;submit.disabled=!state.ready||!state.file||state.busy;}
