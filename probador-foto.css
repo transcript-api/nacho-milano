@@ -16,8 +16,8 @@
 .nmTryToggle button[aria-pressed=true],.nmTryRun{background:#2c2621;color:#fff;border-color:#2c2621}
 .nmTryRun{width:100%;margin:12px 0 0}
 .nmTryRun:disabled{opacity:.56;cursor:not-allowed}
-.nmTryStage{background:#e9e1d4}
-.nmTryPic{display:block;width:100%;height:min(50dvh,450px);object-fit:contain}
+.nmTryStage{background:transparent}
+.nmTryPic{display:block;width:100%;height:auto;max-height:none}
 .nmTryConsent{display:flex;gap:8px;align-items:flex-start;margin:13px 0 3px;font-size:12px}
 .nmTryConsent input{width:18px;height:18px;flex:none;margin:1px 0;accent-color:#2c2621}
 .nmTryFix{display:grid;gap:4px;font-size:12px;margin-top:10px}
@@ -53,7 +53,7 @@
 .nmHistoryState{font:650 9px/1.2 system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#6d553d}
 .nmHistoryDetail,.nmHistoryEmpty{margin:0;padding:0 8px 9px;color:#645547;font:12px/1.4 system-ui,sans-serif}
 .nmHistoryEmpty{padding:20px 0}
-.nmHistoryFull{display:block;width:100%;height:min(53dvh,500px);object-fit:contain;background:#ece2d3;margin:8px 0}
+.nmHistoryFull{display:block;width:100%;height:auto;max-height:none;background:transparent;margin:8px 0}
 .nmHistoryName{font:400 20px/1.1 Georgia,serif;margin:12px 0 6px}
 .nmHistoryToast{position:fixed;inset:72px max(10px,calc((100vw - 1240px)/2)) auto auto;z-index:30000;display:flex;max-width:calc(100% - 20px);background:#30261e;color:#fffbf3;border:1px solid #87705a;box-shadow:0 5px 20px #25170e33}
 .nmHistoryToast button{min-height:44px;color:inherit;background:none;border:0;padding:9px 12px;cursor:pointer;font:600 12px/1.35 system-ui,sans-serif}
