@@ -1,0 +1,4 @@
+{
+ "functions":{"api/try-on.js":{"maxDuration":120}},
+ "headers":[{"source":"/api/try-on","headers":[{"key":"Cache-Control","value":"private, no-store, max-age=0"},{"key":"X-Content-Type-Options","value":"nosniff"}]}]
+}
