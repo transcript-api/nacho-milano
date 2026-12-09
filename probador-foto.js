@@ -17,9 +17,11 @@
  const words=()=>p[document.documentElement.lang.toLowerCase().startsWith('pt')?'pt':'es'];
  const mk=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;return e};
  const button=(cls,label,fn)=>{const e=mk('button',cls,label);e.type='button';e.addEventListener('click',fn);return e};
- const entry=button('nmTryEntry',words().launch,open);entry.setAttribute('aria-haspopup','dialog');entry.setAttribute('aria-controls','nmTryDialog');at.after(entry);
+ const entry=button('nmTryEntry','',open);entry.setAttribute('aria-haspopup','dialog');entry.setAttribute('aria-controls','nmTryDialog');
+ const entryIcon=mk('span','nmTryEntryIcon','✦');entryIcon.setAttribute('aria-hidden','true');
+ const entryLabel=mk('strong','nmTryEntryLabel',words().launch);entry.append(entryIcon,entryLabel);at.after(entry);
  const dialog=mk('dialog','nmTry');dialog.id='nmTryDialog';dialog.setAttribute('aria-labelledby','nmTryTitle');document.body.append(dialog);
- new MutationObserver(()=>{entry.textContent=words().launch}).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+ new MutationObserver(()=>{entryLabel.textContent=words().launch}).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
  let state, input, camera, submit, status, tog, consent, fixes, pic, render, progress, badge, caption, id=0;
  const clear=()=>{
   id++;
