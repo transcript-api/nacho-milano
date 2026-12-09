@@ -1,0 +1,19 @@
+.nmPreviewEntry{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:9px;width:100%;min-height:45px;padding:8px 12px;margin:8px 0 0;border:1px solid #d8cec0;border-radius:5px;background:#f6f3ed;text-align:left;color:#29251f;font:inherit;cursor:pointer}
+.nmPreviewEntry strong{font-size:.83rem;font-weight:650}
+.nmPreviewEntry span:last-child{font-size:.69rem;color:#62594e}
+.nmPreviewIcon{font-size:1rem}
+.nmPreviewEntry:hover,.nmPreviewEntry:focus-visible{border-color:#514536}
+.nmPublicTry{position:fixed;inset:0;width:min(550px,calc(100% - 28px));max-height:calc(100dvh - 28px);margin:auto;padding:0;border:1px solid #c7baaa;border-radius:9px;background:#faf8f3;color:#28231e;box-shadow:0 24px 80px #1d170e55;overflow:auto}
+.nmPublicTry::backdrop{background:#27201980}
+.nmPublicTryHead{display:flex;justify-content:space-between;align-items:start;gap:10px;padding:20px 21px 16px;border-bottom:1px solid #e2d9cd}
+.nmPublicTryHead p{margin:0 0 5px;font-size:.66rem;letter-spacing:.16em;font-weight:700}
+.nmPublicTryHead h2{margin:0;font:400 clamp(1.65rem,6vw,2.1rem)/1.07 Georgia,serif;letter-spacing:-.045em}
+.nmPublicTryClose{min-width:44px;min-height:44px;border:1px solid #c7baaa;background:transparent;color:inherit;font:400 1.45rem/1 Georgia,serif;cursor:pointer}
+.nmPublicTryBody{display:grid;grid-template-columns:42% minmax(0,1fr);gap:16px;padding:16px 20px 20px}
+.nmPublicTryFigure{min-width:0;margin:0}
+.nmPublicTryFigure img{display:block;width:100%;max-height:205px;aspect-ratio:4/5;object-fit:contain;background:#ece7db;border-radius:4px}
+.nmPublicTryFigure figcaption{margin-top:7px;color:#5d544a;font-size:.72rem;line-height:1.3}
+.nmPublicTryStatus{margin:0 0 8px;font-size:.67rem;letter-spacing:.12em;text-transform:uppercase;font-weight:700}
+.nmPublicTrySteps{margin:0;padding:0 0 0 1.1rem;display:grid;gap:6px;font-size:.82rem;line-height:1.38}
+.nmPublicTryNotice{margin:12px 0 0;padding-top:8px;border-top:1px solid #e1d7c9;font-size:.74rem;color:#5d544a;line-height:1.42}
+@media(max-width:440px){.nmPublicTryBody{gap:11px;padding:14px;grid-template-columns:35% minmax(0,1fr)}.nmPublicTryHead{padding:14px}}

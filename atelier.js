@@ -35,7 +35,9 @@ function demoPrice(p,{showInstallments=false}={}){
  current.append(el('strong','$ '+demoDigits.format(demo.amount)),el('span','UYU','demoPrice__currency'));
  const note=showInstallments?el('p',undefined,'demoPrice__installment'):el('p','Precio de muestra','demoPrice__note');
  if(showInstallments){
-  note.append(el('strong'),el('span',' aprox.','demoPrice__installmentNote'));
+  const terms=el('a','*','demoPrice__installmentNote');terms.href='#cuotas-condiciones';
+  terms.setAttribute('aria-label','Ver condiciones de las cuotas estimadas');
+  note.append(el('strong'),terms);
   note.setAttribute('aria-live','polite');
  }
  const offers=el('div',undefined,'demoPrice__offers');
