@@ -95,3 +95,5 @@
 .nmTryPair select{width:100%;min-width:0;min-height:41px;border-radius:5px;border:1px solid #d7d2ca;background:#fff;color:#29231f;padding:7px 8px;font:inherit;font-size:16px;font-weight:400;text-overflow:ellipsis}
 
 .nmTryPrivacy{color:#60584c;font-size:.77rem;line-height:1.45}.nmTryPrivacy summary{cursor:pointer;text-decoration:underline}.nmTryPrivacy p{margin:6px 0}.nmTryPrivacy a{color:inherit;text-decoration:underline}
+
+.nmTryConsentNotice{margin:0;color:#60584c;font-size:.73rem;line-height:1.4}

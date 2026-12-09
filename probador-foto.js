@@ -5,9 +5,9 @@
  const at=document.querySelector('#productChoice .purchaseRow');
  if(!at || !pilot.has(ctx()?.productId))return;
  const p={es:{
- launch:'Probador virtual',hint:'Visualizá esta prenda en una foto tuya.',close:'Cerrar probador',camera:'Tomar una foto',gallery:'Elegir de la galería',send:'Ver cómo me queda',retry:'Generar otra vista',original:'Original',result:'Con la prenda',pick:'Elegí una foto con buena luz, una sola persona adulta y prendas separadas y visibles.',check:'Es mi foto y acepto enviarla a OpenAI para generar esta prueba.',note:'Vista orientativa, no recomienda talle. El resultado queda en este navegador hasta 7 días.',processing:'Generando tu prueba. Esto puede demorar un minuto o más.',bad:'No pudimos abrir esta foto. Probá con otra en JPG, PNG o WebP.',error:'No se pudo generar. Tu foto sigue acá; podés reintentar.',notReady:'El probador todavía no acepta fotos. Podés seguir recorriendo la tienda.',cannot:'No se pudo usar esta foto. Elegí otra de cuerpo vestido.',reference:'Referencia ilustrada del catálogo',detail:'Qué querés corregir',options:['Volver a probar','Textura de la tela','Costuras y detalles','Silueta y caída','Color','Largo de la prenda'],more:'Seguir mirando mientras carga',wait:'Puede tardar un minuto o más.',queued:'En la fila, después de la prueba activa.',full:'Ya hay dos pruebas en curso. Podés agregar otra cuando termine una.',local:'Este navegador no pudo guardar la prueba. Abrila en Chrome o Safari con almacenamiento habilitado.',preparing:'Preparando tu foto…'
+ launch:'Probador virtual',hint:'Visualizá esta prenda en una foto tuya.',close:'Cerrar probador',camera:'Tomar una foto',gallery:'Elegir de la galería',send:'Autorizar y generar',retry:'Autorizar y volver a generar',original:'Original',result:'Con la prenda',pick:'Elegí una foto con buena luz, una sola persona adulta y prendas separadas y visibles.',check:'Usá una foto tuya. Al generar, autorizás su envío a OpenAI para esta prueba.',note:'Vista orientativa, no recomienda talle. El resultado queda en este navegador hasta 7 días.',processing:'Generando tu prueba. Esto puede demorar un minuto o más.',bad:'No pudimos abrir esta foto. Probá con otra en JPG, PNG o WebP.',error:'No se pudo generar. Tu foto sigue acá; podés reintentar.',notReady:'El probador todavía no acepta fotos. Podés seguir recorriendo la tienda.',cannot:'No se pudo usar esta foto. Elegí otra de cuerpo vestido.',reference:'Referencia ilustrada del catálogo',detail:'Qué querés corregir',options:['Volver a probar','Textura de la tela','Costuras y detalles','Silueta y caída','Color','Largo de la prenda'],more:'Seguir mirando mientras carga',wait:'Puede tardar un minuto o más.',queued:'En la fila, después de la prueba activa.',full:'Ya hay dos pruebas en curso. Podés agregar otra cuando termine una.',local:'Este navegador no pudo guardar la prueba. Abrila en Chrome o Safari con almacenamiento habilitado.',preparing:'Preparando tu foto…'
  },pt:{
- launch:'Provador virtual',hint:'Veja esta peça em uma foto sua.',close:'Fechar provador',camera:'Tirar uma foto',gallery:'Escolher da galeria',send:'Ver como fica',retry:'Gerar outra versão',original:'Original',result:'Com a peça',pick:'Escolha uma foto bem iluminada, com uma pessoa adulta e peças separadas e visíveis.',check:'A foto é minha e autorizo o envio à OpenAI para criar esta prévia.',note:'Prévia ilustrativa, não recomenda tamanho. O resultado fica neste navegador por até 7 dias.',processing:'Gerando sua prévia. Pode levar um minuto ou mais.',bad:'Não foi possível abrir esta foto. Tente JPG, PNG ou WebP.',error:'Não foi possível gerar. Você pode tentar outra vez.',notReady:'O provador ainda não aceita fotos. Você pode continuar navegando.',cannot:'Não foi possível usar esta foto. Escolha outra com o corpo vestido.',reference:'Referência ilustrativa do catálogo',detail:'O que você quer corrigir',options:['Tentar de novo','Textura do tecido','Costuras e detalhes','Silhueta e caimento','Cor','Comprimento da peça'],more:'Continuar navegando enquanto carrega',wait:'Pode levar um minuto ou mais.',queued:'Na fila, depois da prova ativa.',full:'Já existem duas provas em andamento. Adicione outra quando uma terminar.',local:'Este navegador não conseguiu guardar a prova. Abra no Chrome ou Safari com armazenamento habilitado.',preparing:'Preparando sua foto…'
+ launch:'Provador virtual',hint:'Veja esta peça em uma foto sua.',close:'Fechar provador',camera:'Tirar uma foto',gallery:'Escolher da galeria',send:'Autorizar e gerar',retry:'Autorizar e gerar novamente',original:'Original',result:'Com a peça',pick:'Escolha uma foto bem iluminada, com uma pessoa adulta e peças separadas e visíveis.',check:'Use uma foto sua. Ao gerar, você autoriza o envio à OpenAI para esta prova.',note:'Prévia ilustrativa, não recomenda tamanho. O resultado fica neste navegador por até 7 dias.',processing:'Gerando sua prévia. Pode levar um minuto ou mais.',bad:'Não foi possível abrir esta foto. Tente JPG, PNG ou WebP.',error:'Não foi possível gerar. Você pode tentar outra vez.',notReady:'O provador ainda não aceita fotos. Você pode continuar navegando.',cannot:'Não foi possível usar esta foto. Escolha outra com o corpo vestido.',reference:'Referência ilustrativa do catálogo',detail:'O que você quer corrigir',options:['Tentar de novo','Textura do tecido','Costuras e detalhes','Silhueta e caimento','Cor','Comprimento da peça'],more:'Continuar navegando enquanto carrega',wait:'Pode levar um minuto ou mais.',queued:'Na fila, depois da prova ativa.',full:'Já existem duas provas em andamento. Adicione outra quando uma terminar.',local:'Este navegador não conseguiu guardar a prova. Abra no Chrome ou Safari com armazenamento habilitado.',preparing:'Preparando sua foto…'
  }};
  const config={
   es:{scene:'Fondo de la prueba',scenes:['Blanco','Crema','Original'],withTop:'Sumar una camisa',withBottom:'Sumar un pantalón',solo:'Solo esta prenda',whole:'Para probar dos prendas, usá una foto de la cabeza a los tobillos, con los brazos separados.',lookResult:'Con el look',policy:'Qué pasa con tu foto',privateCopy:'Nacho Milano usa tu foto solo para esta prueba de ropa. El envío a OpenAI puede implicar procesamiento fuera de tu país y conservación por seguridad. Mis pruebas guarda el resultado en este navegador hasta 7 días; borrarlo acá no lo borra del proveedor. La prueba es opcional y no afecta tu compra.',contact:'Contacto y privacidad',quota:'Alcanzaste el límite de pruebas de hoy o se agotaron los cupos del piloto.',colors:{Preto:'Negro',Branco:'Blanco',Bege:'Beige',Areia:'Arena',Verde:'Verde',Mascavo:'Marrón',OFF:'Crudo'},names:{'nm-calca-de-linho-com-elastano':'Lino con elastano'}},
@@ -22,7 +22,7 @@
  const entryLabel=mk('strong','nmTryEntryLabel',words().launch);entry.append(entryIcon,entryLabel);at.after(entry);
  const dialog=mk('dialog','nmTry');dialog.id='nmTryDialog';dialog.setAttribute('aria-labelledby','nmTryTitle');document.body.append(dialog);
  new MutationObserver(()=>{entryLabel.textContent=words().launch}).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
- let state, input, camera, submit, status, tog, consent, fixes, pic, render, progress, badge, caption, id=0;
+ let state, input, camera, submit, status, tog, fixes, pic, render, progress, badge, caption, id=0;
  const clear=()=>{
   id++;
   if(state?.url)URL.revokeObjectURL(state.url);
@@ -67,9 +67,9 @@
   const stage=mk('div','nmTryStage');stage.hidden=true;pic=mk('img','nmTryPic');stage.append(pic);
   tog=mk('div','nmTryToggle');tog.hidden=true;
   const original=button('',w.original,()=>show(false)), result=button('',w.result,()=>show(true));tog.append(original,result);
-  const check=mk('label','nmTryConsent');consent=mk('input');consent.type='checkbox';consent.onchange=sync;check.append(consent,mk('span',null,w.check));
+  const check=mk('p','nmTryConsentNotice',w.check);check.id='nmTrySendNotice';
   const correction=mk('label','nmTryFix',w.detail);fixes=mk('select');['first','texture','detail','shape','color','hem'].forEach((key,i)=>{const o=mk('option',null,w.options[i]);o.value=key;fixes.append(o)});correction.append(fixes);correction.hidden=true;
-  submit=button('nmTryRun',w.send,generate);submit.disabled=true;
+  submit=button('nmTryRun',w.send,generate);submit.setAttribute('aria-describedby',check.id);submit.disabled=true;
   progress=mk('div','nmTryProgress');progress.hidden=true;
   const skeleton=mk('div','nmTryMeter');skeleton.setAttribute('aria-hidden','true');
   badge=mk('strong','nmTryPhase');badge.setAttribute('aria-live','polite');caption=mk('span','nmTryWait');
@@ -78,9 +78,9 @@
   const note=mk('p','nmTryNote',w.note);
   const privacy=mk('details','nmTryPrivacy'),summary=mk('summary',null,labelsText.policy),contact=mk('a',null,labelsText.contact);
   contact.href='/politicas.html#privacidad';privacy.append(summary,mk('p',null,labelsText.privateCopy),contact);
-  wrap.append(v,design,desc,choices,input,camera,stage,tog,privacy,check,correction,submit,progress,status,note,mk('p','nmTryNote',w.reference));
+  wrap.append(v,design,desc,choices,input,camera,stage,tog,privacy,correction,check,submit,progress,status,note,mk('p','nmTryNote',w.reference));
   region.append(head,wrap);dialog.append(region);dialog.showModal();
-  render=(showResult=false)=>{if(!state)return;stage.hidden=!state.url;tog.hidden=!state.result;correction.hidden=!state.count;scene.disabled=state.busy;outfit.disabled=state.busy;choices.querySelectorAll('button').forEach(b=>b.disabled=state.busy||!state.ready);fixes.disabled=state.busy;consent.disabled=state.busy;result.textContent=state.extra?labelsText.lookResult:w.result;original.setAttribute('aria-pressed',String(!showResult));result.setAttribute('aria-pressed',String(showResult));if(state.url){pic.src=showResult&&state.result?state.result:state.url;pic.alt=showResult?result.textContent:w.original}submit.textContent=state.count?w.retry:w.send;sync()};
+  render=(showResult=false)=>{if(!state)return;stage.hidden=!state.url;tog.hidden=!state.result;correction.hidden=!state.count;scene.disabled=state.busy;outfit.disabled=state.busy;choices.querySelectorAll('button').forEach(b=>b.disabled=state.busy||!state.ready);fixes.disabled=state.busy;result.textContent=state.extra?labelsText.lookResult:w.result;original.setAttribute('aria-pressed',String(!showResult));result.setAttribute('aria-pressed',String(showResult));if(state.url){pic.src=showResult&&state.result?state.result:state.url;pic.alt=showResult?result.textContent:w.original}submit.textContent=state.count?w.retry:w.send;sync()};
   function resetResult(){
    if(state.result)URL.revokeObjectURL(state.result);state.result=null;state.count=0;fixes.value='first';
    status.textContent=state.ready?'':w.notReady;render();
@@ -100,7 +100,7 @@
    pair.hidden=outfit.options.length===1;render()}).catch(()=>{if(state===selected)status.textContent=w.notReady});
  }
  function show(done){render(done)}
- function sync(){if(!state)return;submit.disabled=!state.ready||!state.file||!consent.checked||state.busy;}
+ function sync(){if(!state)return;submit.disabled=!state.ready||!state.file||state.busy;}
  async function read(file){
   if(!state || state.busy)return;
   const token=++id;
@@ -118,7 +118,7 @@
    if(!state||token!==id)return;
    if(state.url)URL.revokeObjectURL(state.url);
    if(state.result)URL.revokeObjectURL(state.result);
-   state.url=URL.createObjectURL(out);state.file=out;state.result=null;state.count=0;fixes.value='first';consent.checked=false;
+   state.url=URL.createObjectURL(out);state.file=out;state.result=null;state.count=0;fixes.value='first';
    status.textContent=state.ready?'':words().notReady;render();
   }catch{if(state&&token===id)status.textContent=words().bad}
   finally{b?.close?.()}
