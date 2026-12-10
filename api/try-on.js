@@ -140,7 +140,7 @@ async function handler(req,res){
  let plain;
  try{plain=await normalize(bytes)}catch{return reply(400,'photo_format')}
  try{
-  const reserved=await quota.reserve({guest:hash('guest',id),network:hash('network',ip),request:hash('request',id+':'+operation)});
+  const reserved=await quota.reserve({guest:hash('guest',id),network:hash('network',ip),request:hash('request',id+':'+operation)},undefined,'unlimited');
   if(reserved!=='ok')return reply(reserved==='duplicate'?409:reserved==='quota_busy'?503:429,reserved);
   const refs=await Promise.all(look.map(v=>Promise.all([ref(v.front),ref(v.texture)])));
   const form=new FormData();

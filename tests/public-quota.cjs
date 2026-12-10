@@ -22,6 +22,25 @@ test('CAS stops simultaneous duplicate and caps visits across clients',async()=>
  }
  assert.equal(quota.nextState(state,{day:'2026-12-15',guest:'new',network:'new',request:'new'}).error,'pilot_limit');
 });
+test('global-only lets one visitor use the full daily allowance but still caps total',async()=>{
+ const s=store(),input={guest:'a',network:'b'};
+ const start=Date.parse('2026-12-10T12:00:00Z');
+ for(let i=0;i<25;i++){
+  const time=start+Math.floor(i/12)*86400000;
+  assert.equal(await quota.reserve({...input,request:String(i)},s,'global-only',time),'ok');
+  if(i===11)assert.equal(await quota.reserve({...input,request:'next'},s,'global-only',time),'daily_limit');
+ }
+ assert.equal(await quota.reserve({...input,request:'next'},s,'global-only',start+86400000*4),'pilot_limit');
+});
+test('unlimited admits a single session beyond all pilot quotas and keeps replay protection',async()=>{
+ const s=store(),input={guest:'a',network:'b'},now=Date.parse('2026-12-10T12:00:00Z');
+ const q=i=>({...input,request:i.toString(16).padStart(64,'0')});
+ for(let i=0;i<36;i++)assert.equal(await quota.reserve(q(i),s,'unlimited',now),'ok');
+ assert.deepEqual((await Promise.all([quota.reserve(q(36),s,'unlimited',now),quota.reserve(q(36),s,'unlimited',now)])).sort(),['duplicate','ok']);
+ assert.equal(await quota.reserve(q(36),s,'unlimited',now+86400000),'duplicate');
+ assert.equal(await quota.reserve(q(36),s,'unlimited',now+2*86400000+1),'ok');
+ assert.equal(Object.keys(s.state().expires).length,1);
+});
 test('a real JPEG is normalized without metadata; invalid bytes never go upstream',async()=>{
  const bytes=await sharp({create:{width:520,height:720,channels:3,background:'#85776c'}}).withExif({IFD0:{Copyright:'Private scene'}}).jpeg().toBuffer();
  assert.ok((await sharp(bytes).metadata()).exif);
@@ -36,7 +55,7 @@ test('one edit from signed same-origin guest only; duplicate and off switch fail
  // Route the actual exported reservation through a memory implementation of the same CAS contract.
  const s=store();
  const reserve=quota.reserve;
- t.mock.method(quota,'reserve',q=>reserve(q,s));
+ t.mock.method(quota,'reserve',(q,_s,mode)=>reserve(q,s,mode));
  const bodies=[];
  const output=await sharp({create:{width:360,height:550,channels:3,background:'#f0ede7'}}).jpeg().toBuffer();
  t.mock.method(global,'fetch',async (url,init)=>{
@@ -59,6 +78,8 @@ test('one edit from signed same-origin guest only; duplicate and off switch fail
  await h(post({consent:false,operation:crypto.randomUUID()}),p);assert.equal(p.code,400);
  await h({...post({}),headers:{...headers,cookie:'__Secure-nm-try=fake'}},p);assert.equal(p.code,403);
  await h(post({operation:crypto.randomUUID()}),p);assert.equal(bodies[0].get('safety_identifier'),bodies[1].get('safety_identifier'));
+ for(let i=0;i<28;i++){await h(post({operation:crypto.randomUUID()}),p);assert.equal(p.code,200);}
+ assert.equal(bodies.length,30);
  delete process.env.NM_TRY_ON_PUBLIC;
- await h(post({operation:crypto.randomUUID()}),p);assert.equal(p.code,503);assert.equal(bodies.length,2);
+ await h(post({operation:crypto.randomUUID()}),p);assert.equal(p.code,503);assert.equal(bodies.length,30);
 });
