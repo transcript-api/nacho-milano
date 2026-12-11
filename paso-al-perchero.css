@@ -1,0 +1,22 @@
+/* End the campaign in light, without lifting the text or blocking the carousel. */
+#inicio{background:#fff}
+#inicio .heroMist{
+ position:absolute;inset:auto 0 -1px;height:clamp(111px,21svh,236px);z-index:1;
+ pointer-events:none;transform-origin:center bottom;
+ transform:scaleY(calc(1 + var(--nm-mist,0)*.56));
+ background:
+  radial-gradient(ellipse 69% 49% at 20% 100%,#fff 9%,#fff9 50%,#fff0 100%),
+  radial-gradient(ellipse 71% 55% at 83% 103%,#fff 10%,#fff8 55%,#fff0 100%),
+  linear-gradient(to top,#fff 0%,#fff 3%,#fffffff2 14%,#ffffffb0 32%,#ffffff4a 59%,#fff0 100%);
+}
+#perchero{--rail-bg:#fff;background:#fff;display:block;scroll-margin-top:64px;padding-top:clamp(31px,5.2vw,72px)}
+#perchero .nmRail__inner{transform:translateY(calc((1 - var(--nm-stage,1))*23px));opacity:calc(.70 + var(--nm-stage,1)*.30)}
+#perchero:focus-within .nmRail__inner{transform:none;opacity:1}
+@media(max-width:650px){
+ #inicio .heroMist{height:clamp(100px,18svh,161px)}
+ #inicio .heroChapter{bottom:max(112px,14svh)}
+ #perchero{scroll-margin-top:55px}
+}
+@media(prefers-reduced-motion:reduce){
+ #inicio .heroMist,#perchero .nmRail__inner{transform:none;opacity:1}
+}

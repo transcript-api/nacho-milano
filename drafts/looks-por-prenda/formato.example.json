@@ -1,0 +1,10 @@
+{
+  "title": "Nombre editorial aprobado",
+  "editorialPhoto": "assets/looks-editoriales/nombre-look.webp",
+  "editorialAlt": "Descripción breve de la foto y de las prendas que se ven",
+  "pieces": [
+    {"id":"nm-camisa-rustic","color":"Safari"},
+    {"id":"nm-calca-de-linho-com-elastano","color":"Preto"},
+    {"id":"nm-camisa-swell","color":"OFF"}
+  ]
+}

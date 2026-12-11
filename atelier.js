@@ -196,19 +196,30 @@ function draftSizeUI(p,state,host,onSelect){
  });
  host.replaceChildren(group.field);
 }
+function finishDraftAdd(p,index,scene){
+ const color=p.colors[index],photo=color?.photos?.cutout||draftPhoto(color);
+ // Variant and quantity are already confirmed. Motion never performs a cart write.
+ if(scene&&photo) try{
+  if(window.NMBagMotion?.play({...scene,target:$('[data-bag]'),photo},()=>{
+   if(!document.querySelector('dialog[open]'))showBag();
+  })){
+   if(drawer.open) drawer.close();
+   return;
+  }
+ }catch{}
+ showBag();
+}
 function draftBuy(p,state,status,quantity=1,scene=null){
  const options=draftSizes(p,state.color);
  if(options.length&&!draftVariant(p,state.color,state.size)){
   status.textContent='Elegí un talle antes de agregar';return;
  }
- if(addDraft(p,state.color,state.size,quantity)){
-  // Cart quantity, accessible status, and update are immediate; motion is decorative.
-  if(scene) try{
-   if(window.NMBagMotion?.play({...scene,target:$('[data-bag]'),photo:draftPhoto(p.colors[state.color])},()=>{if(!document.querySelector('dialog[open]'))showBag()}))return;
-  }catch{}
-  showBag();
- }
+ if(addDraft(p,state.color,state.size,quantity))finishDraftAdd(p,state.color,scene);
  else status.textContent='Ya llegaste al máximo de unidades de esta variante.';
+}
+function sceneAt(origin){
+ if(!origin?.isConnected)return null;
+ return {trigger:origin,gallery:origin.closest('[data-nm-piece-media], .cardVisual, .lookItem, .rackCanvas')||origin};
 }
 function addDraft(p,index,size,quantity=1){
  const options=draftSizes(p,index);
@@ -247,7 +258,7 @@ function quickDraft(p,start=null,origin=null,options={}){
  const add=btn('Agregar al carrito',()=>{
   const blocked=options.beforeAdd?.(state);
   if(blocked){status.textContent=blocked;return}
-  draftBuy(p,state,status);
+  draftBuy(p,state,status,1,sceneAt(origin));
  },'buy');
  body.append(media,colorsUI,sizes,add,status,detail);paint();
 }
@@ -637,6 +648,12 @@ function outfitDrawer(look,opener){
 // Probador and the Shopify theme share the same exact-variant bridge.
 window.NM_LOOK_CART=Object.freeze({
  can:canBagLook,
+ openPiece({id,color},opener){
+  if(drawer.open)return false;
+  const p=byId.get(id),index=p?.colors.findIndex(c=>c.name===color)??-1;
+  if(!p?.draft||index<0)return false;
+  quickDraft(p,index,opener,{fixedColor:true});return true;
+ },
  open(look,opener){
   if(drawer.open||!canBagLook(look))return false;
   outfitDrawer(look,opener);return true;
@@ -701,7 +718,7 @@ function startCatalog(){const filters=$('#filter'),grid=$('#grid');let active='T
   }else{
     const front=image(src(c[1],'rack'),p.name),back=image(src(c[1],'espalda'));back.className='back';pic.append(front,back);
   }
-  const add=btn('',()=>p.draft?quickDraft(p):quickDrawer(p,null,()=>showBag()),'cardAdd');add.append(cardGlyph('bag'));add.setAttribute('aria-label','Agregar al carrito: '+p.name);add.setAttribute('aria-haspopup','dialog');visual.append(add);
+  const add=btn('',()=>p.draft?quickDraft(p,null,add):quickDrawer(p,null,()=>showBag()),'cardAdd');add.append(cardGlyph('bag'));add.setAttribute('aria-label','Agregar al carrito: '+p.name);add.setAttribute('aria-haspopup','dialog');visual.append(add);
   const save=btn('',()=>{toggleSaved(p);if(onlySaved){draw();toggleSavedFilter.focus()}},'cardSave');save.dataset.save=p.id;save.append(cardGlyph('star'));
   const line=el('div',undefined,'cardLine'),name=el('h3');name.append(link(p.name,url(p,state.color)));line.append(name);
   const previewPrice=demoPrice(p);if(previewPrice)line.append(previewPrice);
@@ -860,7 +877,7 @@ document.addEventListener('nm:cart-quick-add', event=>{
  if(index<0)return;
  const opener=d.opener?.isConnected?d.opener:null;
  if(draftSizes(p,index).length){quickDraft(p,index,opener);return}
- if(addDraft(p,index)){showBag();if(opener)lastDialogTrigger=opener;return}
+ if(addDraft(p,index)){finishDraftAdd(p,index,sceneAt(opener));if(opener&&drawer.open)lastDialogTrigger=opener;return}
  // At the quantity limit, keep the color selected in the drawer to show its existing feedback.
  quickDraft(p,index,opener);
 });
