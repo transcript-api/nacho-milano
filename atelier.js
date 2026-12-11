@@ -88,17 +88,27 @@ function cardGlyph(kind){
  for(const d of paths){const p=document.createElementNS(ns,'path');p.setAttribute('d',d);svg.append(p)}return svg;
 }
 function refreshSaved(){const n=$('#savedCount');if(n)n.textContent=saved.size;$$('[data-save]').forEach(x=>{const has=saved.has(x.dataset.save);x.setAttribute('aria-pressed',String(has));if(!x.classList.contains('cardSave'))x.textContent=x.classList.contains('productSave')&&!x.closest('.manlyProduct')?(has?'Guardado en favoritos':'Guardar en favoritos'):(has?'♥':'♡');x.setAttribute('aria-label',(has?'Quitar de guardados: ':'Guardar ')+byId.get(x.dataset.save).name)})}
-const cartStorageKey='nm-preview-v3';
+const cartStorageKey='nm-preview-v3', tabCartKey=cartStorageKey+'-tab';
 function readCartSnapshot(){
  try{
-  const data=JSON.parse(localStorage.getItem(cartStorageKey)||'[]');if(!Array.isArray(data))return null;
+  let data=null;
+  try{data=sessionStorage.getItem(tabCartKey)}catch{}
+  if(data===null)try{data=localStorage.getItem(cartStorageKey)}catch{}
+  const rows=JSON.parse(data||'[]');if(!Array.isArray(rows))return null;
   const next=new Map();
-  for(const pair of data){
+  for(const pair of rows){
    if(!Array.isArray(pair)||pair.length!==2)continue;
    const [id,q]=pair;if(valid.has(id)&&Number.isInteger(q)&&q>0)next.set(id,clamp(q,1,9));
   }
   return next;
  }catch{return null}
+}
+function saveCart(next){
+ const data=JSON.stringify([...next]);
+ try{localStorage.setItem(cartStorageKey,data)}
+ catch{try{sessionStorage.setItem(tabCartKey,data);return true}catch{return false}}
+ try{sessionStorage.removeItem(tabCartKey)}catch{}
+ return true;
 }
 let cart=readCartSnapshot()||new Map(), toastTimer, muteClick=0, lastDialogTrigger, dialogBack=null;
 const drawer=$('#drawer'), body=$('#drawerBody');
@@ -126,14 +136,20 @@ window.NM_VESTUARIO=Object.freeze({
  }
 });
 function announce(t){$('#toast').textContent=t;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('#toast').textContent='',2700)}
-function refresh(persist=true){if(persist)try{localStorage.setItem(cartStorageKey,JSON.stringify([...cart]))}catch{}const count=$('#bagCount'),qty=[...cart.values()].reduce((a,b)=>a+b,0);count.textContent=qty;count.hidden=!qty;count.parentElement.setAttribute('aria-label',qty?'Carrito, '+qty+(qty===1?' prenda':' prendas'):'Carrito, vacío');const added=new Set([...cart.keys()].map(id=>valid.get(id).p.id));$$('[data-mark]').forEach(x=>x.textContent=added.has(x.dataset.mark)?'✓':'+')}
-function change(k,d){if(!valid.has(k))return 0;const old=cart.get(k)||0,n=clamp(old+d,0,9);n?cart.set(k,n):cart.delete(k);refresh();return n-old}
+function refresh(){const count=$('#bagCount'),qty=[...cart.values()].reduce((a,b)=>a+b,0);count.textContent=qty;count.hidden=!qty;count.parentElement.setAttribute('aria-label',qty?'Carrito, '+qty+(qty===1?' prenda':' prendas'):'Carrito, vacío');const added=new Set([...cart.keys()].map(id=>valid.get(id).p.id));$$('[data-mark]').forEach(x=>x.textContent=added.has(x.dataset.mark)?'✓':'+')}
+function change(k,d){
+ if(!valid.has(k))return 0;
+ const next=readCartSnapshot()||new Map(cart),old=next.get(k)||0,n=clamp(old+d,0,9);
+ n?next.set(k,n):next.delete(k);
+ if(!saveCart(next))return 0;
+ cart=next;refresh();return n-old;
+}
 function readChoice(p,startColor=null){const s={...(choices.get(p.id)||{color:0,size:null,view:0})};if(startColor!==null&&p.colors[startColor])s.color=startColor;return s}
 function fly(from,p,c){const to=$('[data-bag]');if(!from||!to||quiet.matches||!Element.prototype.animate)return;const a=from.getBoundingClientRect(),z=to.getBoundingClientRect(),im=image(src(p.colors[c][1],'rack'),'',false);im.style.cssText='position:fixed;z-index:60;pointer-events:none;object-fit:contain;width:65px;height:74px;left:0;top:0';document.body.append(im);const s=[a.left+a.width/2-32,a.top+a.height/2-37],e=[z.left+z.width/2-32,z.top+z.height/2-37];const anim=im.animate([{transform:'translate('+s[0]+'px,'+s[1]+'px) scale(1)',opacity:.95},{transform:'translate('+e[0]+'px,'+e[1]+'px) scale(.22)',opacity:.1}],{duration:520,easing:'cubic-bezier(.32,.04,.2,1)'});anim.finished.then(()=>im.remove(),()=>im.remove())}
-function order(p,s,from,qty=1){if(!s.size)return '';const k=variantKey(p,s.color,s.size);if((cart.get(k)||0)+qty>9)return 'El máximo es de 9 unidades por color y talle.';const added=change(k,qty);if(added){fly(from,p,s.color);announce(p.name+' · '+s.size+' en la bolsa')}return added===1?'Agregado a tu bolsa.':'Agregaste '+added+' unidades a tu bolsa.'}
+function order(p,s,from,qty=1){if(!s.size)return '';const k=variantKey(p,s.color,s.size);if((cart.get(k)||0)+qty>9)return 'El máximo es de 9 unidades por color y talle.';const added=change(k,qty);if(!added)return 'No pudimos guardar la prenda en el carrito.';fly(from,p,s.color);announce(p.name+' · '+s.size+' en la bolsa');return added===1?'Agregado a tu bolsa.':'Agregaste '+added+' unidades a tu bolsa.'}
 function openDrawer(title,tag){delete drawer.dataset.cart;$('#drawerTitle').textContent=title;$('#drawerTag').textContent=tag;body.replaceChildren();if(!drawer.open){lastDialogTrigger=document.activeElement;drawer.showModal();document.documentElement.classList.add('dialogOpen')}drawer.scrollTop=0}
 drawer.addEventListener('close',()=>{document.documentElement.classList.remove('dialogOpen');lastDialogTrigger?.focus({preventScroll:true});dialogBack=null});
-$$('[data-bag]').forEach(x=>x.onclick=()=>showBag());
+$$('[data-bag]').forEach(x=>x.onclick=()=>{cart=readCartSnapshot()||cart;showBag()});
 function showBag(focus=null,full=false){
  const target=full?$('#fullBag'):body;
  if(full){if(!target)return;target.replaceChildren()}else{openDrawer(document.body.classList.contains('refShop')?'Tu carrito':'Tu bolsa','NACHO MILANO');drawer.dataset.cart='true'}
@@ -159,7 +175,7 @@ function showBag(focus=null,full=false){
   }
   entry.append(items);target.append(entry);
  }
- if(focus)([...target.querySelectorAll('[data-k]')].find(x=>x.dataset.k===focus[0]&&x.dataset.op===focus[1]&&!x.disabled)||actions.querySelector('a')).focus();refresh(false)
+ if(focus)([...target.querySelectorAll('[data-k]')].find(x=>x.dataset.k===focus[0]&&x.dataset.op===focus[1]&&!x.disabled)||actions.querySelector('a')).focus();refresh()
 }
 function selector(title,options,active,pick,swatch=false){const field=el('fieldset');field.append(el('legend',title));const list=options.map(([t,hex],i)=>{const x=btn(t,()=>pick(i));if(swatch){x.classList.add('swatch');x.style.setProperty('--swatch',hex)}field.append(x);return x});const update=()=>list.forEach((x,i)=>x.setAttribute('aria-pressed',String(i===active())));update();return {field,update}}
 function formFor(p,state,changeColor=()=>{},compact=false,onAdd=null,full=false){let qty=1;const box=el('div',undefined,'buyForm'),cs=selector('Color',p.colors.map(c=>[c[0],c[2]]),()=>state.color,i=>{state.color=i;saveChoice(p,state);status.textContent='';update();changeColor(i)},true),ss=selector('Talle',p.sizes.map(s=>[s]),()=>p.sizes.indexOf(state.size),i=>{state.size=p.sizes[i];saveChoice(p,state);status.textContent='';update()});
@@ -210,12 +226,21 @@ function finishDraftAdd(p,index,scene){
  showBag();
 }
 function draftBuy(p,state,status,quantity=1,scene=null){
- const options=draftSizes(p,state.color);
- if(options.length&&!draftVariant(p,state.color,state.size)){
-  status.textContent='Elegí un talle antes de agregar';return;
+ const sizeArea=status.parentElement?.querySelector('.draftSizeArea');
+ const result=addDraft(p,state.color,state.size,quantity);
+ if(result==='ok'){finishDraftAdd(p,state.color,scene);return}
+ status.hidden=false;
+ const pt=document.documentElement.lang.toLowerCase().startsWith('pt');
+ if(result==='size'){
+  status.textContent=pt?'Escolha um tamanho antes de adicionar.':'Elegí un talle antes de agregar.';
+  const first=sizeArea?.querySelector('button');
+  if(first){first.focus({preventScroll:true});if(!drawer.open)sizeArea.scrollIntoView({block:'center',behavior:'instant'});}
+  return;
  }
- if(addDraft(p,state.color,state.size,quantity))finishDraftAdd(p,state.color,scene);
- else status.textContent='Ya llegaste al máximo de unidades de esta variante.';
+ status.textContent=result==='limit'
+  ?(pt?'Máximo de 9 unidades por cor e tamanho.':'Máximo de 9 unidades por color y talle.')
+  :(pt?'Não foi possível salvar no carrinho. Tente novamente.':'No se pudo guardar en el carrito. Probá de nuevo.');
+ status.scrollIntoView({block:'nearest',behavior:'instant'});
 }
 function sceneAt(origin){
  if(!origin?.isConnected)return null;
@@ -223,11 +248,14 @@ function sceneAt(origin){
 }
 function addDraft(p,index,size,quantity=1){
  const options=draftSizes(p,index);
- if(options.length&&!draftVariant(p,index,size))return false;
+ if(options.length&&!draftVariant(p,index,size))return 'size';
  const key=draftKey(p,index,options.length?size:null);
- if(!Number.isSafeInteger(quantity)||quantity<1||quantity+(cart.get(key)||0)>9)return false;
- if(change(key,quantity)!==quantity)return false;
- announce(p.name+(size?' · '+size:'')+' en el carrito');return true;
+ if(!Number.isSafeInteger(quantity)||quantity<1||!valid.has(key))return 'storage';
+ const next=readCartSnapshot()||new Map(cart),previous=next.get(key)||0;
+ if(quantity+previous>9)return 'limit';
+ next.set(key,previous+quantity);
+ if(!saveCart(next))return 'storage';
+ cart=next;refresh();announce(p.name+(size?' · '+size:'')+' en el carrito');return 'ok';
 }
 function quickDraft(p,start=null,origin=null,options={}){
  openDrawer(p.name,'NACHO MILANO');if(origin)lastDialogTrigger=origin;
@@ -238,8 +266,8 @@ function quickDraft(p,start=null,origin=null,options={}){
   return 'producto-'+p.id+'.html?'+q;
  };
  const media=el('div'),detail=link('Ver ficha →',draftUrl(),'textLink');
- const status=el('p','','statusText'),sizes=el('div',undefined,'draftSizeArea');status.setAttribute('role','status');
- const sizeChanged=()=>{detail.href=draftUrl();status.textContent=''};
+ const status=el('p','','statusText'),sizes=el('div',undefined,'draftSizeArea');status.setAttribute('role','status');status.hidden=true;
+ const sizeChanged=()=>{detail.href=draftUrl();status.textContent='';status.hidden=true;};
  const paint=()=>{
   const photo=draftPhoto(p.colors[state.color]),img=photo?image(photo,p.name,false):draftPlaceholder();
   if(photo)img.className='drawerPhoto';
@@ -257,10 +285,10 @@ function quickDraft(p,start=null,origin=null,options={}){
  }
  const add=btn('Agregar al carrito',()=>{
   const blocked=options.beforeAdd?.(state);
-  if(blocked){status.textContent=blocked;return}
+  if(blocked){status.hidden=false;status.textContent=blocked;return}
   draftBuy(p,state,status,1,sceneAt(origin));
  },'buy');
- body.append(media,colorsUI,sizes,add,status,detail);paint();
+ body.append(media,colorsUI,sizes,status,add,detail);paint();
 }
 const zoom=$('#zoom');
 const zoomMasters=new Set('calca-preto-frente-cordon calca-branco-frente-cordon calca-bege-frente-cordon calca-bege-frente-v2 calca-bege-textura calca-branco-frente calca-branco-textura calca-preto-frente-v2 calca-preto-textura champy-branco-frente champy-branco-textura look-azul-front look-campana-areia-front look-campana-champy-front look-campana-crema-front look-campana-verde-front look-off-front look-rustic-front look-swell-front rustic-areia-frente rustic-areia-textura rustic-azul-frente rustic-azul-textura rustic-branco-frente rustic-branco-textura rustic-safari-frente rustic-safari-textura short-natural-frente short-natural-textura swell-mascavo-frente swell-mascavo-textura swell-off-frente swell-off-textura swell-preto-frente swell-preto-textura swell-verde-frente swell-verde-textura'.split(' '));
@@ -610,7 +638,7 @@ function commitLook(look,selections){
  const next=new Map(latest);
  for(const key of keys)next.set(key,(next.get(key)||0)+1);
  // No per-line change(): one guarded write for the whole outfit, or none.
- try{localStorage.setItem(cartStorageKey,JSON.stringify([...next]));}catch{return 'No pudimos guardar el look. Probá de nuevo.'}
+ if(!saveCart(next))return 'No pudimos guardar el look. Probá de nuevo.'
  cart=next;return '';
 }
 function outfitDrawer(look,opener){
@@ -805,8 +833,7 @@ function startDraftProduct(p){
  const row=el('div',undefined,'purchaseRow');row.dataset.quantity='';row.append(stepper,add,save);
  if(price){row.dataset.pricePreview='';row.prepend(price)}
  if(colorsHost)colorsHost.append(colors.field);else wrap.append(colors.field);
- draftSizeUI(p,state,sizes,syncAddress);wrap.append(sizes,row);
- wrap.append(status);
+ draftSizeUI(p,state,sizes,syncAddress);wrap.append(sizes,status,row);
  choice.append(wrap);showProductLooks(p);refreshSaved();
  // Read-only context for a future site-wide assistant. No widget, transmission or API.
  window.NM_PRODUCT_CONTEXT=Object.freeze({current:()=>Object.freeze({
@@ -877,7 +904,7 @@ document.addEventListener('nm:cart-quick-add', event=>{
  if(index<0)return;
  const opener=d.opener?.isConnected?d.opener:null;
  if(draftSizes(p,index).length){quickDraft(p,index,opener);return}
- if(addDraft(p,index)){finishDraftAdd(p,index,sceneAt(opener));if(opener&&drawer.open)lastDialogTrigger=opener;return}
+ if(addDraft(p,index)==='ok'){finishDraftAdd(p,index,sceneAt(opener));if(opener&&drawer.open)lastDialogTrigger=opener;return}
  // At the quantity limit, keep the color selected in the drawer to show its existing feedback.
  quickDraft(p,index,opener);
 });
