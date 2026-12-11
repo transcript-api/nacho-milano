@@ -125,7 +125,7 @@ function render(host,products,api){
     const row=el('section',undefined,'variantRow');row.dataset.variantProduct=id;row.dataset.variantCount=String(count);
     const head=el('header',undefined,'variantRowHead'),copy=el('div',undefined,'variantRowHeading'),title=el('h3',name);
     title.id='variant-title-'+id;row.setAttribute('aria-labelledby',title.id);
-    copy.append(title,el('span',count+(count===1?' color':' colores'),'variantCount'));
+    copy.append(title);
     const actions=el('div',undefined,'variantRowActions');
     const save=btn('',()=>onSave(product),'cardSave variantSave');save.dataset.save=id;save.append(glyph('star'));actions.append(save);
     const play=moving?btn('',()=>{},'variantPlay'):null;
