@@ -8,27 +8,8 @@
   linear-gradient(to top,#fff 0%,#fff 3%,#fffffff2 14%,#ffffffb0 32%,#ffffff4a 59%,#fff0 100%);
 }
 #perchero{--rail-bg:#fff;background:#fff;display:block;scroll-margin-top:64px;padding-top:clamp(31px,5.2vw,72px)}
-/* Rack → catalog: one full-width white surface, no extra scroll distance or sticky hold. */
-.nmCatalogGate{position:relative;background:#fff}
-.nmCatalogScreen{position:relative;background:#fff}
-.nmCatalogScreen::before{
- content:"";position:absolute;z-index:0;inset:0 0 auto;height:1px;pointer-events:none;
- background:rgb(27 24 21 / calc(.13 * var(--nm-edge,0)));
- box-shadow:0 -5px 16px 2px rgb(31 26 22 / calc(.075 * var(--nm-edge,0)));
-}
-.nmHome[data-catalog-push] .nmCatalogGate{--nm-push-distance:clamp(27px,3.6vw,48px);margin-bottom:calc(-1 * var(--nm-push-distance))}
-.nmHome[data-catalog-push] .nmCatalogScreen{
- transform:translateY(calc(-1 * var(--nm-push-distance) * var(--nm-push,0)));
-}
-#primera-coleccion{scroll-margin-top:69px}
 @media(max-width:650px){
  #inicio .heroMist{height:clamp(100px,18svh,161px)}
  #inicio .heroChapter{bottom:max(112px,14svh)}
  #perchero{scroll-margin-top:55px}
- #primera-coleccion{scroll-margin-top:59px}
-}
-@media(prefers-reduced-motion:reduce){
- .nmHome[data-catalog-push] .nmCatalogGate{margin-bottom:0}
- .nmHome[data-catalog-push] .nmCatalogScreen{transform:none}
- .nmCatalogScreen::before{opacity:0}
 }
