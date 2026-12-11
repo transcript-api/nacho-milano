@@ -1,0 +1,11 @@
+/* Decorative only. Neither layer participates in input, layout or checkout. */
+.nmBagScene{position:fixed;inset:0;z-index:75;pointer-events:none;overflow:hidden;contain:strict}
+.nmBagScene [hidden]{display:none!important}
+.nmBagParcel{position:absolute;top:0;left:0;width:var(--nm-bag-width);aspect-ratio:120/108;transform-origin:50% 92%}
+.nmBagParcel>svg,.nmBagParcel>img{position:absolute;inset:0;display:block;width:100%;height:100%;overflow:visible}
+.nmBagParcel .nmBagWordmark{inset:74% 0 auto 30%;width:52%;height:auto;filter:brightness(0) invert(1);opacity:.98;transform:rotate(-7deg)}
+.nmBagGarment{position:absolute;top:0;left:0;width:var(--nm-garment-size);height:var(--nm-garment-size);object-fit:contain;max-width:none;transform-origin:50% 50%;}
+.nmBagShadow{position:absolute;top:0;left:0;width:var(--nm-bag-width);height:21px;border-radius:50%;background:radial-gradient(ellipse closest-side,rgba(15,13,11,.38),rgba(15,13,11,0));}
+@media(prefers-reduced-motion:reduce){.nmBagScene{display:none}}
+.nmBagGarment{filter:drop-shadow(0 4px 4px rgb(26 23 19 / .25))}
+body:has(>.nmBagScene) #toast{clip-path:inset(100%);pointer-events:none}

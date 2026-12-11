@@ -196,12 +196,18 @@ function draftSizeUI(p,state,host,onSelect){
  });
  host.replaceChildren(group.field);
 }
-function draftBuy(p,state,status,quantity=1){
+function draftBuy(p,state,status,quantity=1,scene=null){
  const options=draftSizes(p,state.color);
  if(options.length&&!draftVariant(p,state.color,state.size)){
   status.textContent='Elegí un talle antes de agregar';return;
  }
- if(addDraft(p,state.color,state.size,quantity))showBag();
+ if(addDraft(p,state.color,state.size,quantity)){
+  // Cart quantity, accessible status, and update are immediate; motion is decorative.
+  if(scene) try{
+   if(window.NMBagMotion?.play({...scene,target:$('[data-bag]'),photo:draftPhoto(p.colors[state.color])},()=>{if(!document.querySelector('dialog[open]'))showBag()}))return;
+  }catch{}
+  showBag();
+ }
  else status.textContent='Ya llegaste al máximo de unidades de esta variante.';
 }
 function addDraft(p,index,size,quantity=1){
@@ -778,7 +784,7 @@ function startDraftProduct(p){
  const less=btn('−',()=>adjust(-1),'productQuantity__step'),more=btn('+',()=>adjust(1),'productQuantity__step');
  less.setAttribute('aria-label','Reducir cantidad');more.setAttribute('aria-label','Aumentar cantidad');less.disabled=true;
  stepper.append(less,value,more);
- const add=btn('Agregar al carrito',()=>draftBuy(p,state,status,quantity),'buy');
+ const add=btn('Agregar al carrito',()=>draftBuy(p,state,status,quantity,{gallery:media,trigger:add}),'buy');
  const row=el('div',undefined,'purchaseRow');row.dataset.quantity='';row.append(stepper,add,save);
  if(price){row.dataset.pricePreview='';row.prepend(price)}
  if(colorsHost)colorsHost.append(colors.field);else wrap.append(colors.field);
