@@ -2,7 +2,7 @@
  'use strict';
  const pilot=new Set(['nm-camisa-rustic','nm-camisa-swell','nm-calca-de-linho-com-elastano']);
  const ctx=()=>window.NM_PRODUCT_CONTEXT?.current?.();
- const at=document.querySelector('#productChoice .purchaseRow');
+ const at=document.querySelector('[data-nm-try-on-anchor]')??document.querySelector('#productChoice .purchaseRow');
  if(!at || !pilot.has(ctx()?.productId))return;
  const p={es:{
  launch:'Probador virtual',hint:'Visualizá esta prenda en una foto tuya.',close:'Cerrar probador',camera:'Tomar una foto',gallery:'Elegir de la galería',send:'Autorizar y generar',retry:'Autorizar y volver a generar',original:'Original',result:'Con la prenda',pick:'Elegí una foto con buena luz, una sola persona adulta y prendas separadas y visibles.',check:'Usá una foto tuya. Al generar, autorizás su envío a OpenAI para esta prueba.',note:'Vista orientativa, no recomienda talle. El resultado queda en este navegador hasta 7 días.',processing:'Generando tu prueba. Esto puede demorar un minuto o más.',bad:'No pudimos abrir esta foto. Probá con otra en JPG, PNG o WebP.',error:'No se pudo generar. Tu foto sigue acá; podés reintentar.',notReady:'El probador todavía no acepta fotos. Podés seguir recorriendo la tienda.',cannot:'No se pudo usar esta foto. Elegí otra de cuerpo vestido.',reference:'Referencia ilustrada del catálogo',detail:'Qué querés corregir',options:['Volver a probar','Textura de la tela','Costuras y detalles','Silueta y caída','Color','Largo de la prenda'],more:'Seguir mirando mientras carga',wait:'Puede tardar un minuto o más.',queued:'En la fila, después de la prueba activa.',full:'Ya hay dos pruebas en curso. Podés agregar otra cuando termine una.',local:'Este navegador no pudo guardar la prueba. Abrila en Chrome o Safari con almacenamiento habilitado.',preparing:'Preparando tu foto…'
@@ -17,12 +17,17 @@
  const words=()=>p[document.documentElement.lang.toLowerCase().startsWith('pt')?'pt':'es'];
  const mk=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;return e};
  const button=(cls,label,fn)=>{const e=mk('button',cls,label);e.type='button';e.addEventListener('click',fn);return e};
- const entry=button('nmTryEntry','',open);entry.setAttribute('aria-haspopup','dialog');entry.setAttribute('aria-controls','nmTryDialog');
+ const entry=button('nmTryEntry','',e=>open(e.currentTarget));entry.setAttribute('aria-haspopup','dialog');entry.setAttribute('aria-controls','nmTryDialog');
  const entryIcon=mk('span','nmTryEntryIcon','✦');entryIcon.setAttribute('aria-hidden','true');
  const entryLabel=mk('strong','nmTryEntryLabel',words().launch);entry.append(entryIcon,entryLabel);at.after(entry);
+ const floating=button('nmFitTrigger nmTryFloat','',e=>open(e.currentTarget));
+ floating.setAttribute('aria-haspopup','dialog');floating.setAttribute('aria-controls','nmTryDialog');
+ const floatingIcon=mk('span','nmTryFloatIcon','✦');floatingIcon.setAttribute('aria-hidden','true');
+ const floatingLabel=mk('span',null,words().launch);floating.append(floatingIcon,floatingLabel);
+ document.body.append(floating);
  const dialog=mk('dialog','nmTry');dialog.id='nmTryDialog';dialog.setAttribute('aria-labelledby','nmTryTitle');document.body.append(dialog);
- new MutationObserver(()=>{entryLabel.textContent=words().launch}).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
- let state, input, camera, submit, status, tog, fixes, pic, render, progress, badge, caption, id=0;
+ new MutationObserver(()=>{entryLabel.textContent=floatingLabel.textContent=words().launch}).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+ let state, input, camera, submit, status, tog, fixes, pic, render, progress, badge, caption, activeLauncher, id=0;
  const clear=()=>{
   id++;
   if(state?.url)URL.revokeObjectURL(state.url);
@@ -30,11 +35,11 @@
   state=null;
   dialog.replaceChildren();
  };
- dialog.addEventListener('close',()=>{clear();if(document.contains(entry))entry.focus()});
- function open(){
+ dialog.addEventListener('close',()=>{clear();if(activeLauncher?.isConnected)activeLauncher.focus({preventScroll:true})});
+ function open(trigger){
   if(dialog.open)return;
   const c=ctx(); if(!pilot.has(c?.productId))return;
-  clear();state={c,count:0,busy:false,background:'white',extra:null};
+  activeLauncher=trigger;clear();state={c,count:0,busy:false,background:'white',extra:null};
   const w=words(), labelsText=config[locale()];
   const region=mk('div','nmTryPanel'),head=mk('header','nmTryHead'),labels=mk('div');
   labels.append(mk('span','nmTryKicker','NACHO MILANO / ATELIER'));
