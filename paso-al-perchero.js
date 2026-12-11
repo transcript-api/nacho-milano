@@ -1,26 +1,29 @@
 'use strict';
 (() => {
- const hero=document.querySelector('#inicio .hero'),rail=document.querySelector('#perchero'),bar=document.querySelector('#bar');
- if(!hero||!rail||!bar)return;
+ const gate=document.querySelector('.nmCatalogGate'),screen=gate?.querySelector('.nmCatalogScreen');
+ if(!gate||!screen||!document.body.classList.contains('nmHome'))return;
  const reduce=matchMedia('(prefers-reduced-motion: reduce)');
- let req=0,previous='';
  const clamp=n=>Math.max(0,Math.min(1,n));
+ let req=0,last='';
  const update=()=>{
   req=0;
-  if(reduce.matches){hero.style.removeProperty('--nm-mist');rail.style.removeProperty('--nm-stage');previous='';return}
-  const h=hero.getBoundingClientRect(),r=rail.getBoundingClientRect(),
-   viewport=document.documentElement.clientHeight,header=bar.offsetHeight;
-  const scroll=clamp(((viewport-Math.max(header,r.top))/Math.max(170,viewport*.48)));
-  const p=Math.max(scroll*.72,clamp((header-h.top)/Math.max(130,h.height*.39)));
-  const stage=clamp((viewport-r.top-12)/Math.max(140,viewport*.46));
-  const a=p.toFixed(3),b=(stage*stage*(3-2*stage)).toFixed(3);
-  if(previous===a+'/'+b)return;
-  previous=a+'/'+b;
-  hero.style.setProperty('--nm-mist',a);rail.style.setProperty('--nm-stage',b);
+  if(reduce.matches){
+   delete document.body.dataset.catalogPush;
+   screen.style.removeProperty('--nm-push');screen.style.removeProperty('--nm-edge');
+   last='';return;
+  }
+  // Measure the untransformed gate: the incoming screen never feeds back into scroll math.
+  const vh=document.documentElement.clientHeight,top=gate.getBoundingClientRect().top;
+  const run=Math.max(88,Math.min(134,vh*.14)),t=clamp((vh-14-top)/run);
+  const push=(t*t*(3-2*t)).toFixed(4),edge=(4*t*(1-t)).toFixed(4);
+  if(last===push+'/'+edge)return;
+  last=push+'/'+edge;document.body.dataset.catalogPush='';
+  screen.style.setProperty('--nm-push',push);screen.style.setProperty('--nm-edge',edge);
  };
- const request=()=>{if(!req)req=requestAnimationFrame(update)};
- window.addEventListener('scroll',request,{passive:true});
- window.addEventListener('resize',request,{passive:true});
- reduce.addEventListener?.('change',request);
- request();
+ const ask=()=>{if(!req)req=requestAnimationFrame(update)};
+ window.addEventListener('scroll',ask,{passive:true});
+ window.addEventListener('resize',ask,{passive:true});
+ window.addEventListener('load',ask,{once:true,passive:true});
+ reduce.addEventListener?.('change',ask);
+ ask();
 })();
