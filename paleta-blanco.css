@@ -1,0 +1,74 @@
+/* White storefront surfaces; leave campaign photography and try-on media intact. */
+:root {
+  --nm-white: #fff;
+  --nm-black: #000;
+  --nm-neutral: #f5f5f5;
+  --nm-rule: #dedede;
+  --paper: var(--nm-white);
+  --bone: var(--nm-neutral);
+  --stage: var(--nm-neutral);
+  --ink: var(--nm-black);
+  --muted: #444;
+  --line: var(--nm-rule);
+  --navy: var(--nm-black);
+}
+.refShop {
+  --ref-paper: var(--nm-white);
+  --ref-panel: var(--nm-neutral);
+  --ref-ink: var(--nm-black);
+  --ref-line: var(--nm-rule);
+  --ref-muted: #444;
+}
+html, body, .bar, .refShop .bar, .runway, .rackSection, .materialSection,
+.catalogSearch input, .shopDialog, .refShop .shopDialog {
+  background-color: var(--nm-white);
+}
+.bar, .refShop .bar, .collectionIntro h1, .sectionHead h2, .card h3,
+.cardLine p, .productInfo h1, .productInfo .productPrice,
+.productInfo .demoPrice__current, .productInfo .demoPrice__installment,
+.productInfo .demoPrice__installmentNote, .productInfo .nmInstallments strong, .shopSimple h1, .nmHelp h1, .nmHelp h2 {
+  color: var(--nm-black);
+}
+.nmHome .cardPic, .collectionPage .cardPic, .productGalleryTrack,
+.productThumbs .productThumb, .nmMobileMenu__products img {
+  background-color: var(--nm-neutral);
+}
+.refShop .shopDialog, .shopDialog, .catalogSearch input { color: var(--nm-black); }
+.nmMobileMenu {
+  color: var(--nm-black);
+  background: var(--nm-white);
+}
+.nmMobileMenu::backdrop {
+  background: #0005;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+.nmMobileMenu__links > a, .nmMobileMenu__links summary, .nmMobileMenu__categories {
+  border-color: var(--nm-rule);
+}
+.foot.nmServiceFoot, .refShop .foot.nmServiceFoot {
+  color: var(--nm-black);
+  background: var(--nm-white);
+  border-top: 1px solid var(--nm-rule);
+}
+.foot.nmServiceFoot :is(h2, nav a, small, p, label),
+.foot.nmServiceFoot a:hover,
+.foot.nmServiceFoot .nmPaymentFoot__copy p {
+  color: var(--nm-black);
+}
+.foot.nmServiceFoot .nmServiceFoot__bottom,
+.foot.nmServiceFoot .nmPaymentFoot {
+  border-top-color: var(--nm-rule);
+}
+.foot.nmServiceFoot .nmServiceFoot__bottom img {
+  filter: none;
+  height: auto;
+  mix-blend-mode: multiply;
+}
+.foot.nmServiceFoot .nmSocialIcons a:hover { background: var(--nm-neutral); }
+.foot.nmServiceFoot .nmServiceFoot__news input[type=email] {
+  color: var(--nm-black);
+  background: var(--nm-white);
+  border-color: #777;
+}
+.foot.nmServiceFoot .nmServiceFoot__news input::placeholder { color: #555; }
