@@ -212,18 +212,18 @@ function draftSizeUI(p,state,host,onSelect){
  });
  host.replaceChildren(group.field);
 }
-function finishDraftAdd(p,index,scene){
+function finishDraftAdd(p,index,scene,{openAfter=true}={}){
  const color=p.colors[index],photo=color?.photos?.cutout||draftPhoto(color);
  // Variant and quantity are already confirmed. Motion never performs a cart write.
  if(scene&&photo) try{
   if(window.NMBagMotion?.play({...scene,target:$('[data-bag]'),photo},()=>{
-   if(!document.querySelector('dialog[open]'))showBag();
+   if(openAfter&&!document.querySelector('dialog[open]'))showBag();
   })){
    if(drawer.open) drawer.close();
    return;
   }
  }catch{}
- showBag();
+ if(openAfter)showBag();
 }
 function draftBuy(p,state,status,quantity=1,scene=null){
  const sizeArea=status.parentElement?.querySelector('.draftSizeArea');
@@ -676,6 +676,13 @@ function outfitDrawer(look,opener){
 // Probador and the Shopify theme share the same exact-variant bridge.
 window.NM_LOOK_CART=Object.freeze({
  can:canBagLook,
+ addPiece(selection,{trigger,gallery,source}={}){
+  const p=byId.get(selection?.id),index=p?.colors.findIndex(c=>c.name===selection?.color)??-1;
+  if(drawer.open||!p?.draft||index<0)return 'unavailable';
+  const result=addDraft(p,index,selection.size??null);
+  if(result==='ok')finishDraftAdd(p,index,{trigger,gallery,source},{openAfter:false});
+  return result;
+ },
  openPiece({id,color},opener){
   if(drawer.open)return false;
   const p=byId.get(id),index=p?.colors.findIndex(c=>c.name===color)??-1;

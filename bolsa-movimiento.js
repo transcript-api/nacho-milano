@@ -24,7 +24,8 @@
   <path d="M20 113 34 122 104 111" fill="none" stroke="#221c19" opacity=".34" stroke-width="1.2"/>
  `);
  const back = () => svg(`
-  <path d="M14 41 93 32 108 43 30 55Z" fill="#101012" stroke="#202023" stroke-linejoin="round"/>
+  <path d="M15 39 92 29 108 42 30 54Z" fill="#101012" stroke="#202023" stroke-linejoin="round"/>
+  <path d="M17 39 92 30 105 41 29 52Z" fill="#1d1b1e" opacity=".8"/>
   <path d="M16 42 93 34 103 42 30 53Z" fill="#343336"/>
   <path d="M22 43 93 35 101 41 30 50Z" fill="#161618"/>
   <path data-nm-rope="back" fill="none" stroke="#131315" stroke-width="4.9" stroke-linecap="round"/>
@@ -39,11 +40,11 @@
     <stop stop-color="#444146"/><stop offset=".53" stop-color="#252326"/><stop offset="1" stop-color="#131214"/>
    </linearGradient>
   </defs>
-  <path d="M14 41 30 55 33 122 18 113Z" fill="url(#nmBagFold)" stroke="#171618" stroke-linejoin="round"/>
+  <path d="M15 39 30 54 33 122 18 113Z" fill="url(#nmBagFold)" stroke="#171618" stroke-linejoin="round"/>
   <path d="m18 48 8 55-8 10 15 9-7-19z" fill="#141315" opacity=".8"/>
   <path d="m15 44 4 67 13 8" stroke="#c5c0c7" stroke-opacity=".25" fill="none"/>
-  <path d="M30 55 108 43 106 109Q106 111 103 112L34 122Q32 122 32 120Z" fill="url(#nmBagPaper)" stroke="#141416" stroke-linejoin="round"/>
-  <path d="m31 55 76-11" stroke="#ded9dc" stroke-opacity=".43" fill="none" stroke-width=".72"/>
+  <path d="M30 54 108 42 106 109Q106 111 103 112L34 122Q32 122 32 120Z" fill="url(#nmBagPaper)" stroke="#141416" stroke-linejoin="round"/>
+  <path d="m31 54 76-11" stroke="#ded9dc" stroke-opacity=".43" fill="none" stroke-width=".72"/>
   <path d="M33 119Q34 121 38 120l67-10" stroke="#a5a0a5" stroke-opacity=".26" fill="none" stroke-width=".85"/>
   <path d="m32 61 2 55m72-68-1.8 57" stroke="#a5a0a5" stroke-opacity=".16" fill="none" stroke-width=".7"/>
   <circle cx="49" cy="60" r="2.5" fill="#080809" stroke="#828084" stroke-width=".65"/>
@@ -65,7 +66,7 @@
   const q=1-t;return q*q*q*a+3*q*q*t*b+3*q*t*t*c+t*t*t*d;
  };
  let active;
- function play({gallery, trigger, target, photo, wordmark}, onFinish) {
+ function play({gallery, trigger, target, photo, wordmark, source}, onFinish) {
   active?.();
   if (media.matches || !Element.prototype.animate || !gallery || !trigger || !target || !photo) return false;
   const w = document.documentElement.clientWidth, h = document.documentElement.clientHeight;
@@ -79,7 +80,11 @@
   const y = Math.round(clamp(overPhoto ? bottom-height-9 : t.top-height-16, 58, h-height-35));
   const size = Math.round(width*.79);
   const mouth = [x+width*.57-size*.5, y+height*.39-size*.5];
-  const from = [
+  const sourceRect=source?.getBoundingClientRect();
+  const from = sourceRect?.width&&sourceRect.bottom>52&&sourceRect.top<h-12 ? [
+   clamp(sourceRect.left+sourceRect.width*.50-size*.5,5,w-size-5),
+   clamp(sourceRect.top+sourceRect.height*.43-size*.5,52,h-size-10)
+  ] : [
    clamp((overPhoto ? g.left+g.width*.48 : x+width*.18)-size*.5, 5, w-size-5),
    clamp(overPhoto ? top+(bottom-top)*.34-size*.5 : y-size*.58, 54, Math.max(54,y-size*.52))
   ];
@@ -103,7 +108,7 @@
   const life = new AbortController(), animations=new Set(), signal=life.signal;
   const cleanup = () => {
    if (signal.aborted) return;
-   life.abort(); clearTimeout(arrivalTimer); header?.classList.remove('nmBagArrival'); cancelAnimationFrame(frameRequest); cancelAnimationFrame(trackingFrame); for(const animation of animations) animation.cancel(); root.remove();
+   life.abort(); clearTimeout(arrivalTimer); header?.classList.remove('nmBagArrival'); source?.removeAttribute('data-nm-piece-in-flight'); cancelAnimationFrame(frameRequest); cancelAnimationFrame(trackingFrame); for(const animation of animations) animation.cancel(); root.remove();
    if (active===cleanup) active=null;
   };
   active=cleanup;
@@ -187,6 +192,7 @@
    if (signal.aborted) return;
    if (garment.complete && garment.naturalWidth) {
     garment.hidden=false;
+    source?.setAttribute('data-nm-piece-in-flight','');
     const insert=motion(garment,[
      {transform:position(...from,-9,1.08),opacity:0,offset:0,easing:'cubic-bezier(.24,.68,.4,1)'},
      {transform:position(from[0]+(mouth[0]-from[0])*.27,Math.min(from[1]-9,mouth[1]-19),-4,1),opacity:1,offset:.30,easing:'cubic-bezier(.51,.08,.8,.62)'},
@@ -201,7 +207,7 @@
      const b=Math.sin(front*Math.PI*2.1)*Math.pow(1-front,1.2);
      return [8*a,13*a,5.4*b];
     });
-    await insert;cancelAnimationFrame(frameRequest);ropes();
+    await insert;source?.removeAttribute('data-nm-piece-in-flight');cancelAnimationFrame(frameRequest);ropes();
     garment.hidden=true;
    }
    // The bag rests for 1.5 s after the garment disappears; it remains non-interactive.
