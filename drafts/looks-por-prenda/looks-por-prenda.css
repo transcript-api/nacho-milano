@@ -30,8 +30,15 @@
 .nmLookEdit__pieceTitle{font-size:clamp(12px,1.25vw,17px);font-weight:600;line-height:1.2;overflow-wrap:anywhere}
 .nmLookEdit__color,.nmLookEdit__feedback{font-size:11px;line-height:1.25;color:#4e4942}
 .nmLookEdit__color{margin-bottom:auto}
-.nmLookEdit__size{min-height:44px;width:100%;min-width:0;border:1px solid #bcb5ac;background:#fff;color:#181615;border-radius:0;font-size:12px;padding:4px}
-.nmLookEdit__size[aria-invalid=true]{border-color:#8c302b}
+.nmLookEdit__sizes{border:0;min-inline-size:0;padding:0;margin:0}
+.nmLookEdit__sizeLegend{font-size:10px;line-height:1.2;padding:0 0 4px;color:#59534b}
+.nmLookEdit__sizeChoices{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,34px),1fr));gap:4px}
+.nmLookEdit__sizeOption{position:relative;display:block;min-width:0;min-height:44px;cursor:pointer}
+.nmLookEdit__sizeOption input{position:absolute;opacity:0;inset:0;margin:0;width:100%;height:100%;cursor:pointer}
+.nmLookEdit__sizeOption span{display:grid;place-items:center;min-height:44px;border:1px solid #bcb5ac;background:#fff;color:#181615;font-size:12px;overflow-wrap:anywhere;padding:3px;text-align:center}
+.nmLookEdit__sizeOption input:checked+span{background:#171516;color:#fff;border-color:#171516}
+.nmLookEdit__sizeOption input:focus-visible+span{outline:2px solid #181615;outline-offset:2px;position:relative}
+.nmLookEdit__sizes[data-size-required] .nmLookEdit__sizeOption span{border-color:#8c302b}
 .nmLookEdit__add{min-height:44px;padding:5px;width:100%;font-size:11px;color:white;background:#151415;border:0}
 .nmLookEdit__feedback{min-height:2.5em}
 @media(max-width:760px){

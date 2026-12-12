@@ -13,6 +13,7 @@
  };
  const local=()=>document.documentElement.lang.toLowerCase().startsWith('pt');
  const t=(es,pt)=>local()?pt:es;
+ let sizeGroupSequence=0;
  const localText=(es,pt)=>pt&&local()?pt:es;
  function validate(look,catalog){
   if(!look?.title||!look.editorialAlt||!usable(look.editorialPhoto)||!Array.isArray(look.pieces)||!look.pieces.length||look.pieces.length>3)return null;
@@ -92,21 +93,32 @@
     line.setAttribute('fill','none');line.setAttribute('stroke','currentColor');line.setAttribute('stroke-linejoin','round');wire.append(line);
     visual.append(wire,garment);
     const title=make('h3','nmLookEdit__pieceTitle',product.name),variant=make('p','nmLookEdit__color',color.name);
-    const size=make('select','nmLookEdit__size');
-    size.setAttribute('aria-label',t('Talle de ','Tamanho de ')+product.name+' · '+color.name);
-    size.append(new Option(t('Elegí talle','Escolher tamanho'),''));
-    color.sizes.forEach(v=>size.append(new Option(v,v)));
-    const status=make('p','nmLookEdit__feedback');status.setAttribute('role','status');
-    size.addEventListener('change',()=>{status.textContent='';size.removeAttribute('aria-invalid')});
+    const sizes=make('fieldset','nmLookEdit__sizes');
+    const legend=make('legend','nmLookEdit__sizeLegend',t('Talle','Tamanho'));
+    const choices=make('div','nmLookEdit__sizeChoices');
+    const group='nm-look-size-'+(++sizeGroupSequence);
+    sizes.append(legend,choices);
+    sizes.setAttribute('aria-label',t('Talle de ','Tamanho de ')+product.name+' · '+color.name);
+    const status=make('p','nmLookEdit__feedback');
+    status.id=group+'-feedback';
+    status.setAttribute('role','status');
+    for(const value of color.sizes){
+     const label=make('label','nmLookEdit__sizeOption'),input=make('input');
+     input.type='radio';input.name=group;input.value=value;
+     input.setAttribute('aria-describedby',status.id);
+     input.addEventListener('change',()=>{status.textContent='';sizes.removeAttribute('data-size-required')});
+     label.append(input,make('span',null,value));choices.append(label);
+    }
     const add=action(t('Agregar','Adicionar'),'buy nmLookEdit__add',()=>{
      status.textContent='';
-     const result=window.NM_LOOK_CART?.addPiece({...piece,size:size.value||null},{trigger:add,gallery:portrait,source:garment});
+     const choice=choices.querySelector('input:checked');
+     const result=window.NM_LOOK_CART?.addPiece({...piece,size:choice?.value||null},{trigger:add,gallery:portrait,source:garment});
      if(result==='ok'){status.textContent=t('En tu carrito','No carrinho');return}
-     if(result==='size'){size.setAttribute('aria-invalid','true');size.focus({preventScroll:true});status.textContent=t('Elegí un talle.','Escolha um tamanho.');return}
+     if(result==='size'){sizes.setAttribute('data-size-required','');status.textContent=t('Elegí un talle.','Escolha um tamanho.');choices.querySelector('input')?.focus();return}
      status.textContent=result==='limit'?t('Máximo por talle.','Limite por tamanho.'):t('No se pudo agregar.','Não foi possível adicionar.');
     });
     add.setAttribute('aria-label',t('Agregar ','Adicionar ')+product.name+' · '+color.name);
-    item.append(visual,title,variant,size,add,status);list.append(item);
+    item.append(visual,title,variant,sizes,add,status);list.append(item);
    }
    plate.replaceChildren(list);
    if(!first&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&Element.prototype.animate){
