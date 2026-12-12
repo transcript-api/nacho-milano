@@ -227,10 +227,17 @@ function finishDraftAdd(p,index,scene){
 }
 function draftBuy(p,state,status,quantity=1,scene=null){
  const sizeArea=status.parentElement?.querySelector('.draftSizeArea');
- const result=addDraft(p,state.color,state.size,quantity);
- if(result==='ok'){finishDraftAdd(p,state.color,scene);return}
- status.hidden=false;
  const pt=document.documentElement.lang.toLowerCase().startsWith('pt');
+ const result=addDraft(p,state.color,state.size,quantity);
+ status.hidden=false;status.classList.remove('nmPdpCartAdded');
+ if(result==='ok'){
+  if(status.closest('#productChoice')){
+   const open=btn(pt?'Ver carrinho':'Ver carrito',()=>{cart=readCartSnapshot()||cart;showBag()},'nmPdpCartLink');
+   status.classList.add('nmPdpCartAdded');
+   status.replaceChildren(el('span',pt?'Adicionado ao carrinho':'Agregado al carrito'),open);
+  }
+  finishDraftAdd(p,state.color,scene);return;
+ }
  if(result==='size'){
   status.textContent=pt?'Escolha um tamanho antes de adicionar.':'Elegí un talle antes de agregar.';
   const first=sizeArea?.querySelector('button');
