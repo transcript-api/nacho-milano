@@ -1,0 +1,24 @@
+/* Home only. Keep the original end of the hero so everything below stays put. */
+.nmHome{--nm-overlay-bar-h:64px}
+.nmHome #inicio{margin-top:calc(-1 * var(--nm-overlay-bar-h))}
+.nmHome #inicio .heroTrack{height:118svh}
+.nmHome #inicio .hero{top:0;height:100svh}
+.nmHome #bar{
+ background-color:rgb(255 255 255 / var(--nm-header-alpha,0));
+ border-color:rgb(27 25 24 / calc(.12 * var(--nm-header-alpha,0)));
+}
+.nmHome:not([data-nm-header-tone=ink]) #bar{color:#fff}
+.nmHome:not([data-nm-header-tone=ink]) #bar :is(nav a,.shopActions button,.shopActions>a){text-shadow:0 1px 6px #211b19,0 0 4px #211b19;}
+.nmHome:not([data-nm-header-tone=ink]) #bar :is(.shopActions svg,.brandMark)::after{filter:brightness(0) invert(1) drop-shadow(0 1px 3px #17120fbf)}
+.nmHome:not([data-nm-header-tone=ink]) #bar .shopActions svg{filter:drop-shadow(0 1px 2px #17120fd4)}
+.nmHome:not([data-nm-header-tone=ink]) #bar #bagCount{background:#fff;color:#151414;text-shadow:none}
+.nmHome[data-nm-header-tone=ink] #bar{color:#000}
+@media(max-width:650px){
+ .nmHome{--nm-overlay-bar-h:55px}
+ .nmHome #inicio .heroTrack{height:112svh}
+ .nmHome .nmCampaignNav{top:calc(var(--nm-overlay-bar-h) + 12px)}
+}
+@media(prefers-reduced-motion:reduce){
+ .nmHome #inicio .heroTrack{height:auto}
+ .nmHome #inicio .hero{top:auto}
+}
