@@ -2,6 +2,12 @@
 (() => {
  const media = matchMedia('(prefers-reduced-motion: reduce)');
  const base = new URL('.', document.currentScript.src);
+ // Offline studio render of the exact same bag geometry seen by the physics.
+ const render=(name)=>{
+  const im=new Image();im.src=new URL('assets/bolsa-render/'+name+'.webp',base).href;im.alt='';return im;
+ };
+ const paperBody=render('cuerpo'),paperFront=render('frente');
+
  const clamp = (n, lo, hi) => Math.max(lo, Math.min(hi, n));
  const position = (x, y, angle = 0, sx = 1, sy = sx) =>
   `translate3d(${x}px,${y}px,0) rotate(${angle}deg) scale(${sx},${sy})`;
@@ -14,24 +20,27 @@
  };
  // Flat paper panels share the same sole. Rope endpoints stay pinned to the eyelets.
  // Ground plane shares the bag's exact footprint and vanishing angle.
- const ground = () => svg(`
+ const ground = (rendered) => svg(`
   <defs>
    <filter id="nmBagAmbient" x="-40%" y="-140%" width="200%" height="390%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="3.2"/></filter>
    <filter id="nmBagContact" x="-20%" y="-85%" width="155%" height="275%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="1.05"/></filter>
   </defs>
-  <path d="M16 113 90 102 115 111 40 126 28 123Z" fill="#2d2521" opacity=".28" filter="url(#nmBagAmbient)"/>
-  <path d="M18 113 92 104 108 111 34 123Z" fill="#201a17" opacity=".61" filter="url(#nmBagContact)"/>
-  <path d="M20 113 34 122 104 111" fill="none" stroke="#221c19" opacity=".34" stroke-width="1.2"/>
+  <path d="${rendered?'M17 112 96 101 113 112 29 126 19 121Z':'M16 113 90 102 115 111 40 126 28 123Z'}" fill="#2d2521" opacity=".29" filter="url(#nmBagAmbient)"/>
+  <path d="${rendered?'M17.6 112.08 95.87 101.6 104.43 111.53 26.16 122Z':'M18 113 92 104 108 111 34 123Z'}" fill="#201a17" opacity=".62" filter="url(#nmBagContact)"/>
+  <path d="${rendered?'M17.6 112.08 26.16 122 104.43 111.53':'M20 113 34 122 104 111'}" fill="none" stroke="#221c19" opacity=".34" stroke-width="1.1"/>
  `);
- const back = () => svg(`
-  <path d="M15 39 92 29 108 42 30 54Z" fill="#101012" stroke="#202023" stroke-linejoin="round"/>
-  <path d="M17 39 92 30 105 41 29 52Z" fill="#1d1b1e" opacity=".8"/>
+ const cords=(face,weight)=>svg(`
+  <path data-nm-rope="${face}" fill="none" stroke="#121113" stroke-width="${weight}" stroke-linecap="round"/>
+  <path data-nm-rope="${face}" fill="none" stroke="#a09aa0" stroke-opacity=".63" stroke-width=".82" stroke-linecap="round"/>
+ `);
+ const back = (rendered) => rendered?cords('back',3.25):svg(`
+  <path d="M14 41 93 32 108 43 30 55Z" fill="#101012" stroke="#202023" stroke-linejoin="round"/>
   <path d="M16 42 93 34 103 42 30 53Z" fill="#343336"/>
   <path d="M22 43 93 35 101 41 30 50Z" fill="#161618"/>
   <path data-nm-rope="back" fill="none" stroke="#131315" stroke-width="4.9" stroke-linecap="round"/>
   <path data-nm-rope="back" fill="none" stroke="#98959a" stroke-opacity=".54" stroke-width="1.2" stroke-linecap="round"/>
  `);
- const front = () => svg(`
+ const front = (rendered) => rendered?cords('front',3.13):svg(`
   <defs>
    <linearGradient id="nmBagPaper" x2=".88" y2="1" gradientUnits="objectBoundingBox">
     <stop stop-color="#333034"/><stop offset=".27" stop-color="#242325"/><stop offset=".72" stop-color="#19181a"/><stop offset="1" stop-color="#111012"/>
@@ -40,11 +49,11 @@
     <stop stop-color="#444146"/><stop offset=".53" stop-color="#252326"/><stop offset="1" stop-color="#131214"/>
    </linearGradient>
   </defs>
-  <path d="M15 39 30 54 33 122 18 113Z" fill="url(#nmBagFold)" stroke="#171618" stroke-linejoin="round"/>
+  <path d="M14 41 30 55 33 122 18 113Z" fill="url(#nmBagFold)" stroke="#171618" stroke-linejoin="round"/>
   <path d="m18 48 8 55-8 10 15 9-7-19z" fill="#141315" opacity=".8"/>
   <path d="m15 44 4 67 13 8" stroke="#c5c0c7" stroke-opacity=".25" fill="none"/>
-  <path d="M30 54 108 42 106 109Q106 111 103 112L34 122Q32 122 32 120Z" fill="url(#nmBagPaper)" stroke="#141416" stroke-linejoin="round"/>
-  <path d="m31 54 76-11" stroke="#ded9dc" stroke-opacity=".43" fill="none" stroke-width=".72"/>
+  <path d="M30 55 108 43 106 109Q106 111 103 112L34 122Q32 122 32 120Z" fill="url(#nmBagPaper)" stroke="#141416" stroke-linejoin="round"/>
+  <path d="m31 55 76-11" stroke="#ded9dc" stroke-opacity=".43" fill="none" stroke-width=".72"/>
   <path d="M33 119Q34 121 38 120l67-10" stroke="#a5a0a5" stroke-opacity=".26" fill="none" stroke-width=".85"/>
   <path d="m32 61 2 55m72-68-1.8 57" stroke="#a5a0a5" stroke-opacity=".16" fill="none" stroke-width=".7"/>
   <circle cx="49" cy="60" r="2.5" fill="#080809" stroke="#828084" stroke-width=".65"/>
@@ -52,12 +61,12 @@
   <path data-nm-rope="front" stroke="#0d0d0f" stroke-width="4.3" fill="none" stroke-linecap="round"/>
   <path data-nm-rope="front" stroke="#807d81" stroke-opacity=".67" stroke-width="1.17" fill="none" stroke-linecap="round"/>
  `);
- function ropePaths(root) {
+ function ropePaths(root,rendered) {
   const rear=[...root.querySelectorAll('[data-nm-rope="back"]')];
   const fore=[...root.querySelectorAll('[data-nm-rope="front"]')];
   return (sway=0,soft=0,tail=0) => {
-   const r=`M35 40C${(24+sway).toFixed(2)} ${(1+soft).toFixed(2)} ${(75+sway).toFixed(2)} ${(-6+soft).toFixed(2)} 82 34`;
-   const f=`M49 60C${(49-sway*.45+tail).toFixed(2)} ${(79-soft*.39+tail*.48).toFixed(2)} ${(87-sway*.45+tail*.86).toFixed(2)} ${(82-soft*.39+tail*.63).toFixed(2)} 84 55`;
+   const r=rendered?`M37.21 34.98C${(28+sway).toFixed(2)} ${(-4+soft*.73).toFixed(2)} ${(68+sway).toFixed(2)} ${(-13+soft*.76).toFixed(2)} 75.06 29.92`:`M35 40C${(24+sway).toFixed(2)} ${(1+soft).toFixed(2)} ${(75+sway).toFixed(2)} ${(-6+soft).toFixed(2)} 82 34`;
+   const f=rendered?`M46.97 46.3C${(44-sway*.53+tail).toFixed(2)} ${(67-soft*.7+tail*.82).toFixed(2)} ${(89-sway*.45+tail).toFixed(2)} ${(65-soft*.74+tail*.86).toFixed(2)} 84.82 41.24`:`M49 60C${(49-sway*.45+tail).toFixed(2)} ${(79-soft*.39+tail*.48).toFixed(2)} ${(87-sway*.45+tail*.86).toFixed(2)} ${(82-soft*.39+tail*.63).toFixed(2)} 84 55`;
    rear.forEach(path=>path.setAttribute('d',r));
    fore.forEach(path=>path.setAttribute('d',f));
   };
@@ -78,8 +87,8 @@
   const width = Math.round(clamp(w*.275, 90, 146)), height = width*124/120;
   const x = Math.round(clamp((overPhoto ? g.right : t.right)-width-12, 12, w-width-12));
   const y = Math.round(clamp(overPhoto ? bottom-height-9 : t.top-height-16, 58, h-height-35));
-  const size = Math.round(width*.79);
-  const mouth = [x+width*.57-size*.5, y+height*.39-size*.5];
+  const size = Math.round(width*.79), rendered=!wordmark&&paperBody.complete&&paperBody.naturalWidth>0&&paperFront.complete&&paperFront.naturalWidth>0;
+  const mouth = [x+width*.56-size*.5, y+height*(rendered ? .30 : .39)-size*.5];
   const sourceRect=source?.getBoundingClientRect();
   const from = sourceRect?.width&&sourceRect.bottom>52&&sourceRect.top<h-12 ? [
    clamp(sourceRect.left+sourceRect.width*.50-size*.5,5,w-size-5),
@@ -96,13 +105,18 @@
   root.style.setProperty('--nm-garment-size',size+'px');
   garment.className='nmBagGarment';
   garment.alt=logo.alt='';
-  garment.src=photo; garment.hidden=true;
+  garment.fetchPriority='high';garment.src=photo; garment.hidden=true;
   logo.className='nmBagWordmark';
   logo.src=wordmark || new URL('assets/marca-horizontal.svg',base).href;
-  backLayer.append(back()); parcel.append(front(),logo);
-  floor.append(ground());rig.append(floor, backLayer, garment, parcel);root.append(rig);
+  if(rendered){
+   backLayer.append(paperBody.cloneNode(),back(true));parcel.append(paperFront.cloneNode(),front(true));
+   root.dataset.render='3d';
+  }else{
+   backLayer.append(back(false));parcel.append(front(false),logo);
+  }
+  floor.append(ground(rendered));rig.append(floor, backLayer, garment, parcel);root.append(rig);
   document.body.append(root);
-  const ropes=ropePaths(root); ropes();
+  const ropes=ropePaths(root,rendered); ropes();
   const header=target.closest('header');
   let frameRequest=0, trackingFrame=0, arrivalTimer=0, driftX=0, driftY=0, inFlight=false, engaged=false;
   const life = new AbortController(), animations=new Set(), signal=life.signal;
@@ -225,7 +239,7 @@
    const end=icon.getBoundingClientRect();
    const cx=end.left+end.width/2, cy=end.top+end.height/2;
    const onscreen=end.width>0 && end.height>0 && cx>0 && cx<document.documentElement.clientWidth && cy>0 && cy<document.documentElement.clientHeight;
-   const scale=.12, anchorX=width*34/120, anchorY=height*122/124;
+   const scale=.12, anchorX=width*(rendered?26.16:34)/120, anchorY=height*122/124;
    const dx=cx-driftX-anchorX-(width*.57-anchorX)*scale, dy=cy-driftY-anchorY+(anchorY-height*.59)*scale;
    const distance=Math.hypot(dx-x,dy-y);
    const duration=onscreen?Math.round(clamp(490+distance*.19,515,660)):260;

@@ -4,6 +4,7 @@
 .nmBagRig{position:absolute;inset:0}
 .nmBagScene [hidden]{display:none!important}
 .nmBagParcel{position:absolute;top:0;left:0;width:var(--nm-bag-width);aspect-ratio:120/124;transform-origin:28.333% 98.387%}
+.nmBagScene[data-render="3d"] .nmBagParcel,.nmBagScene[data-render="3d"] .nmBagShadow{transform-origin:21.8% 98.387%}
 .nmBagParcel>svg,.nmBagParcel>img{position:absolute;inset:0;display:block;width:100%;height:100%;overflow:visible}
 .nmBagParcel .nmBagWordmark{inset:71.3% 0 auto 32%;width:54%;height:auto;filter:brightness(0) invert(1);opacity:.98;transform:rotate(-7deg)}
 .nmBagGarment{position:absolute;top:0;left:0;width:var(--nm-garment-size);height:var(--nm-garment-size);object-fit:contain;max-width:none;transform-origin:50% 50%;}
@@ -12,3 +13,6 @@
 @media(prefers-reduced-motion:reduce){.nmBagScene{display:none}}
 .nmBagGarment{filter:drop-shadow(0 4px 4px rgb(26 23 19 / .25))}
 body:has(>.nmBagScene) #toast{clip-path:inset(100%);pointer-events:none}
+#productChoice .nmPdpCartAdded:not(:empty){display:flex;align-items:center;justify-content:space-between;gap:8px;margin:6px 0;color:#171514;font-size:12px}
+#productChoice .nmPdpCartLink{min-height:34px;text-decoration:underline;text-underline-offset:3px;font-weight:600;padding:0 2px}
+#productChoice .nmPdpCartLink:focus-visible{outline:1px solid currentColor;outline-offset:3px}
