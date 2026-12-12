@@ -22,3 +22,7 @@
  .nmHome #inicio .heroTrack{height:auto}
  .nmHome #inicio .hero{top:auto}
 }
+/* The docking image has actual alpha; no light or dark rectangle can travel with it. */
+.nmHome #bar .brandMark img{mix-blend-mode:normal;filter:none;background:transparent}
+.nmHome:not([data-nm-header-tone=ink]) #bar .brandMark img{filter:brightness(0) invert(1) drop-shadow(0 1px 2px #17120fb3)}
+.nmHome:not([data-nm-header-tone=ink]) .nmLogoInk{visibility:hidden}
